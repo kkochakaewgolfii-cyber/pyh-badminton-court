@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สนามแบดมินตัน ปึงอี่เฮง</title>
+<meta name="description" content="Pueng Yi Heng Badminton Court: live court queue, auto matching by wait time and level, member sign-in and bills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3ef,#0a1710);--ink:light-dark(#0d1f15,#e8f1ea);--muted:light-dark(#4b5f53,#a9bdb0);--card:light-dark(#ffffff,#12241a);--mat:light-dark(#1d7a4a,#166039);--matd:light-dark(#156038,#0f4a2b);--acc:#ffd23f;--edge:light-dark(#d5e0d8,#21392b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Noto Sans Thai",sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+.box{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px;display:grid;gap:12px;align-content:start}
+.msg{margin:0;min-height:1.3em;font-size:14px;color:var(--muted)}
+.lv{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;line-height:1.5}
+.l0{background:#66756d}.l1{background:#2f6fd6}.l2{background:#0e8a7f}.l3{background:#b86e00}.l4{background:#c62a4b}.lg{background:#8a8f8c}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--mat);color:#fff;padding:22px 0 18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,52px)}
+.sub{margin:6px 0 0;opacity:.9;max-width:60ch}
+.lang{display:flex;border:2px solid rgba(255,255,255,.7);border-radius:999px;overflow:hidden}
+.lang button{background:none;color:#fff;border:0;min-height:44px;padding:0 16px;font-weight:600}
+.lang button[aria-pressed=true]{background:#fff;color:var(--mat)}
+.hctl{display:flex;flex-wrap:wrap;gap:8px}
+.lo{min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.7);border-radius:999px;background:none;color:#fff;font-weight:600}
+.lo[hidden]{display:none}
+.anav{display:flex;gap:6px;margin-top:14px}
+.anav a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px 12px 0 0;color:#fff;font-weight:700;text-decoration:none;background:rgba(255,255,255,.14)}
+.anav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.anav b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--acc);color:#1b1500;font-size:12px;display:inline-grid;place-items:center}
+.anav b:empty{display:none}
+body.adminv header{padding-bottom:0}
+body.pg-members main,body.pg-members section:not(.mpage):not(#gate),body.pg-members .tally{display:none!important}
+body.pg-main .mpage,body.pg-main .hpage,body.pg-members .hpage{display:none!important}
+body.pg-history main,body.pg-history section:not(.hpage):not(#gate),body.pg-history .tally{display:none!important}
+body.gated main,body.gated section:not(#gate),body.gated footer,body.gated #noadm,body.gated .tally{display:none!important}
+#gate{max-width:900px;margin:0 auto;padding:24px 16px 32px}
+#gate[hidden]{display:none}
+#gate h2{font-size:34px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.role{border:2px solid var(--edge);border-radius:16px;padding:16px;display:grid;gap:10px;align-content:start}
+.role h3{font-size:26px}
+.role p{margin:0;color:var(--muted)}
+.role button{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#1b1500;font-weight:700;font-size:16px}
+.role button:disabled{opacity:.45;cursor:not-allowed}
+.role.adm{border-color:var(--mat)}
+.role.reg{border-color:var(--acc)}
+.role[hidden]{display:none}
+.role [data-back]{justify-self:start}
+.role button.lnk.lnk{background:none!important;color:var(--ink)!important;color:var(--ink);min-height:44px;padding:0 4px;text-decoration:underline;font-weight:700;font-size:15px;border:0}
+.gwrap{display:grid;gap:14px}
+.lform{display:grid;gap:10px;max-width:420px}
+.lform label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.lform label.chk{display:flex;font-weight:400}
+.lform input:not([type=checkbox]){min-height:48px;font-size:16px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);letter-spacing:normal}
+.role.reg h2{font-size:26px}
+.regf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;align-items:end}
+.regf label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.regf label[hidden]{display:none}
+.regf input,.regf select{min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);letter-spacing:normal}
+.regf button{min-height:44px}
+#mb .regf button{border:0;border-radius:10px;background:var(--acc);color:#1b1500;font-weight:700;padding:0 18px}
+.role.adm button{background:var(--mat);color:#fff}
+.role form{display:grid;gap:8px}
+.role input{min-height:48px;font-size:16px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.role .ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.theme button{display:flex;align-items:center;gap:6px;padding:0 12px}
+@media(max-width:520px){.theme span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.tally{margin:14px auto 0;font-weight:600}
+.tally b{color:var(--acc);font-size:20px}
+.vtag{font-size:.45em;vertical-align:middle;margin-inline-start:12px;padding:4px 12px;border-radius:999px;background:var(--acc);color:#1b1500}
+body:not(.adminv) .aonly{display:none!important}
+body.adminv .ponly{display:none!important}
+</style>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1><span data-t="title">สนามแบดมินตัน ปึงอี่เฮง</span><span class="vtag aonly" data-t="adminTag">Admin</span></h1>
+      <p class="sub aonly" data-t="sub">3 courts, up to 4 players each, matched automatically.</p>
+    </div>
+    <div class="hctl">
+    <button type="button" class="lo" id="logout" hidden><span id="lorole"></span> · <span data-t="logout">Sign out</span></button>
+    <div class="lang theme" role="group" aria-label="Theme">
+      <button type="button" data-th="light" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span data-t="thDay">Day</span></button>
+      <button type="button" data-th="dark" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span data-t="thNight">Dark</span></button>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-l="en" aria-pressed="true">EN</button>
+      <button type="button" data-l="th" aria-pressed="false">ไทย</button>
+    </div>
+    </div>
+  </div>
+  <p class="wrap tally" id="tally"></p>
+  <nav class="wrap anav aonly" aria-label="Admin pages"><a href="#admin" data-pg="main" data-t="pgMain">Courts &amp; line</a><a href="#members" data-pg="members"><span data-t="pgMem">Members</span> <b id="pgc"></b></a><a href="#history" data-pg="history" data-t="pgHist">History</a></nav>
+</header>
+
+<style>
+.auto{max-width:1240px;margin:0 auto;padding:20px 16px 0}
+.auto .box{border:2px solid var(--acc)}
+.auto h2{font-size:30px}
+.asub{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:70ch}
+.join{display:flex;flex-wrap:wrap;gap:8px}
+.join input{flex:1 1 220px;min-height:48px;font-size:17px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.join button{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--acc);color:#1b1500;font-weight:700;font-size:17px}
+.join button:disabled{opacity:.45;cursor:not-allowed}
+#am{font-size:15px;color:var(--ink);font-weight:600}
+.mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.mode>span{font-weight:600}
+.mname{padding:8px 14px;border-radius:10px;background:var(--mat);color:#fff}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--edge);border-radius:12px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:none;color:var(--ink);font-weight:600}
+.seg button+button{border-inline-start:2px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--mat);color:#fff}
+.seg button:disabled{cursor:default}
+.mode select{min-height:44px;font-size:16px;padding:0 10px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mode label{display:flex;align-items:center;gap:8px;font-size:15px}
+.mode label[hidden]{display:none}
+.mdesc{margin:0;font-size:15px;color:var(--muted);max-width:75ch}
+</style>
+<style>
+.links{max-width:1240px;margin:0 auto;padding:16px 16px 0}
+.links .box{gap:10px}
+.lk{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lk b{min-width:8em}
+.lk input{flex:0 1 12em;min-height:44px;font-size:16px;letter-spacing:.2em;padding:0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.lk small{color:var(--muted)}
+.lk code{flex:1 1 240px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}
+.lk button{min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+#noadm{max-width:1240px;margin:16px auto 0;padding:12px 16px;border-radius:12px;background:light-dark(#fbe7e4,#3a1d1a);color:light-dark(#8a2b20,#f3b8ae);font-weight:600}
+#noadm[hidden]{display:none}
+</style>
+<style>
+#disp{display:none}
+body.dispv>*:not(#disp):not(script):not(style){display:none!important}
+body.dispv{background:#06140c;overflow:hidden}
+body.dispv #disp{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh;color:#eaf6ee;padding:clamp(10px,1.6vw,28px);gap:clamp(10px,1.4vw,24px)}
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dtop h1{font-size:clamp(24px,3.2vw,60px);color:#fff}
+.dmeta{display:flex;align-items:center;gap:clamp(10px,1.5vw,28px);font-weight:700;font-size:clamp(14px,1.5vw,28px)}
+.dmeta b{color:var(--acc)}
+#dclock{font-family:"Barlow Condensed","Noto Sans Thai",sans-serif;font-size:clamp(28px,3.6vw,68px);color:#fff;font-variant-numeric:tabular-nums}
+.dbtn{min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.4);border-radius:10px;background:none;color:#fff;font-weight:700}
+:fullscreen .dbtn{display:none}
+.dcourts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.4vw,24px);min-height:0}
+.dc{display:grid;grid-template-rows:auto 1fr auto;gap:clamp(6px,.8vw,14px);background:#0d2418;border-radius:18px;padding:clamp(10px,1.2vw,22px);min-height:0}
+.dch{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dch h2{font-size:clamp(26px,3vw,58px);color:#fff}
+.dst{font-weight:700;font-size:clamp(13px,1.3vw,24px);padding:4px 14px;border-radius:999px;background:#1c3a29;display:flex;gap:8px;align-items:center}
+.dst.full{background:var(--acc);color:#1b1500}
+.dst .lv{font-size:.8em}
+.dcourt{display:grid;grid-template-columns:1fr 1fr;background:#1d7a4a;border:4px solid #fff;outline:8px solid #145c37;margin:8px;border-radius:3px;position:relative;min-height:0}
+.dcourt::after{content:"";position:absolute;left:calc(50% - 4px);top:-14px;bottom:-14px;width:8px;background:repeating-linear-gradient(#fff 0 6px,#9fb7a8 6px 10px);border-radius:4px}
+.dcourt .half{display:grid;grid-template-rows:1fr 1fr;min-height:0}
+.dslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;text-align:center;min-height:0}
+.dslot+.dslot{border-top:3px solid #fff}
+.dname{font-weight:700;font-size:clamp(18px,2.6vw,52px);line-height:1.1;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.dslot .lv{font-size:clamp(11px,1vw,20px)}
+.dempty{color:rgba(255,255,255,.5);font-size:clamp(14px,1.4vw,26px);border:2px dashed rgba(255,255,255,.4);border-radius:12px;padding:4px 14px}
+.dsides{text-align:center;font-weight:700;color:#a9cdb6;font-size:clamp(12px,1.2vw,22px)}
+.dc.off{opacity:.55}
+@media (max-width:800px){body.dispv{overflow:auto}body.dispv #disp{height:auto}.dcourts{grid-template-columns:1fr}.dcourt{aspect-ratio:2/1.15}}
+</style>
+<section id="disp" aria-live="polite">
+  <div class="dtop">
+    <h1 id="dtitle"></h1>
+    <div class="dmeta"><span id="dcount"></span><span id="dclock"></span><button type="button" class="dbtn" id="dlang">ไทย</button><button type="button" class="dbtn" id="dfs" data-t="fullscr">Full screen</button></div>
+  </div>
+  <div class="dcourts" id="dcourts"></div>
+</section>
+<section id="gate" hidden>
+  <div class="box">
+    <div class="gwrap">
+      <div class="role adm" id="glog">
+        <h2 data-t="loginT">Sign in</h2>
+        <form id="lf" class="lform">
+          <label><span data-t="uid">ID</span><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+          <label><span data-t="pw">Password</span><input id="lp" type="password" autocomplete="current-password" maxlength="64"></label>
+          <label class="chk"><input type="checkbox" id="lr"><span data-t="remember">Keep me signed in on this device</span></label>
+          <button id="lb" data-t="signIn">Sign in</button>
+        </form>
+        <p class="msg" id="gm" aria-live="polite"></p>
+        <p class="msub" id="pendNote" hidden></p>
+        <p class="msub"><span data-t="noAcctQ">No account yet?</span> <button type="button" class="lnk" id="toReg" data-t="regT">Become a member</button></p>
+      </div>
+      <div class="role reg" id="gboot" hidden></div>
+      <div class="role reg" id="greg" hidden></div>
+    </div>
+  </div>
+</section>
+<p id="noadm" hidden data-t="noAdm">This link is for organizers. You're seeing the player page.</p>
+<section class="links aonly">
+  <div class="box">
+    <h2 data-t="linksT">Links</h2>
+    <div class="lk"><b data-t="lkP">Player page</b><code id="lkp">https://claude.ai/artifact/EeJUenu7whZ5x9VJEThAMB</code><button type="button" data-copy="lkp" data-t="copyL">Copy</button></div>
+    <div class="lk"><b data-t="lkA">Admin page</b><code id="lka">https://claude.ai/artifact/EeJUenu7whZ5x9VJEThAMB#admin</code><button type="button" data-copy="lka" data-t="copyL">Copy</button></div>
+    <div class="lk"><b data-t="lkM">Members page</b><code id="lkmem">https://claude.ai/artifact/EeJUenu7whZ5x9VJEThAMB#members</code><button type="button" data-copy="lkmem" data-t="copyL">Copy</button></div>
+    <div class="lk"><b data-t="lkR">Sign-up page</b><code id="lkreg">https://claude.ai/artifact/EeJUenu7whZ5x9VJEThAMB#register</code><button type="button" data-copy="lkreg" data-t="copyL">Copy</button></div>
+    <div class="lk"><b data-t="lkD">Court screen</b><code id="lkdisp">https://claude.ai/artifact/EeJUenu7whZ5x9VJEThAMB#display</code><button type="button" data-copy="lkdisp" data-t="copyL">Copy</button></div>
+    <p class="msg" id="lkm" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="auto aonly">
+  <div class="box">
+    <div>
+      <h2 data-t="autoT">Auto match</h2>
+      <p class="asub" data-t="autoSub">Add players to the line from the Members page. The system puts them on courts using their wait time and level.</p>
+    </div>
+    <div class="mode aonly">
+      <span data-t="modeL">Matching</span>
+      <b class="mname" data-t="mScore">Time + level score</b>
+      <label id="mwl"><span id="mwt" data-t="perLvl">1 level of difference counts as</span><select id="mw"></select></label>
+      <label class="chk"><input type="checkbox" id="rq"><span data-t="requeue">Back in line after a game</span></label>
+    </div>
+    <p class="mdesc" id="md"></p>
+    <p class="msg" id="am" aria-live="polite"></p>
+  </div>
+</section>
+
+<style>
+.mine{max-width:1240px;margin:0 auto;padding:16px 16px 0}
+.mine .box{border:2px solid var(--acc)}
+.mine h2{font-size:28px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pick select{flex:1 1 200px;min-height:44px;font-size:16px;padding:0 10px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.pick button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#1b1500;font-weight:700}
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:10px}
+.mrow div{border:1px solid var(--edge);border-radius:12px;padding:8px 12px}
+.mrow span{display:block;font-size:13px;color:var(--muted)}
+.mrow b{font-size:24px;font-family:"Barlow Condensed","Noto Sans Thai",sans-serif}
+.mrow .tot{background:var(--mat);border-color:var(--mat);color:#fff}
+.mrow .tot span{color:rgba(255,255,255,.8)}
+.mst{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.pill{font-weight:700;padding:6px 14px;border-radius:999px}
+.pill.ok{background:light-dark(#e3f3e9,#173a26);color:light-dark(#1d7a4a,#6fd69b)}
+.pill.due{background:light-dark(#fbe7e4,#3a1d1a);color:#b03a2e}
+.lnk{background:none;border:0;color:var(--muted);text-decoration:underline;min-height:44px;font-size:14px}
+</style>
+<section class="mine ponly" id="mine" hidden>
+  <div class="box" id="mb"></div>
+</section>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px 16px 0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+main h2{font-size:32px}
+.st{font-weight:600;font-size:14px;padding:4px 12px;border-radius:999px;background:light-dark(#e3efe7,#1c3527);color:var(--ink);display:flex;gap:6px;align-items:center}
+.st.full{background:var(--acc);color:#1b1500}
+.court{display:grid;grid-template-columns:1fr 1fr;background:var(--mat);border:3px solid #fff;outline:6px solid var(--matd);margin:6px;border-radius:2px;aspect-ratio:2/1.15;position:relative}
+.court::after{content:"";position:absolute;left:calc(50% - 3px);top:-10px;bottom:-10px;width:6px;background:repeating-linear-gradient(#fff 0 4px,#9fb7a8 4px 7px);border-radius:3px}
+.half{display:grid;grid-template-rows:1fr 1fr}
+.slot{display:flex;align-items:center;justify-content:center;padding:6px 8px;min-height:64px}
+.slot+.slot{border-top:2px solid #fff}
+.p{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px;background:#fff;color:#0d1f15;border-radius:12px;padding:4px 4px 4px 6px;font-weight:600;font-size:15px;line-height:1.2;max-width:100%;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.p b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--mat);color:#fff;font-size:12px;display:grid;place-items:center}
+.nm{overflow-wrap:anywhere}
+.nm .lv{display:inline-block;margin-inline-start:4px;vertical-align:1px}
+.rm{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:#eef3ef;color:#0d1f15;font-size:18px;line-height:1}
+.rm:hover{background:#ffe0e0}
+.open{color:rgba(255,255,255,.85);border:2px dashed rgba(255,255,255,.55);border-radius:12px;padding:4px 10px;font-size:14px}
+.am{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.am:empty{display:none}
+.sw{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 6px;border:2px solid var(--edge);border-radius:999px;background:none;color:var(--ink);font-weight:600;font-size:14px}
+.sw i{width:34px;height:20px;border-radius:10px;background:var(--edge);position:relative;flex:none}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.sw[aria-pressed=true] i{background:var(--mat)}
+.sw[aria-pressed=true] i::after{left:16px}
+.offtag{font-weight:600;color:#b03a2e;background:light-dark(#fbe7e4,#3a1d1a);padding:4px 10px;border-radius:999px}
+.court.off{filter:saturate(.35)}
+.mf{display:flex;gap:8px}
+.mf[hidden]{display:none}
+.mf input{flex:1;min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mf button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--acc);color:#1b1500;font-weight:700}
+.allow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.allow:empty{display:none}
+.allow button{min-height:36px;min-width:36px;padding:0 4px;border:0;background:none;border-radius:999px;cursor:pointer}
+.allow button[aria-pressed=false] .lv{opacity:.3;filter:grayscale(1);text-decoration:line-through}
+.sides{margin:0;text-align:center;font-weight:600;font-size:14px;color:var(--muted)}
+.sides:empty{display:none}
+.clr{justify-self:start;min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+.clr.arm{border-color:#d33;color:#d33}
+</style>
+<main id="courts">
+  <article class="box">
+    <div class="head"><h2><span data-t="court">Court</span> 1</h2><span class="st" id="st1"></span></div>
+    <div class="allow" id="aw1"></div>
+    <div class="am" id="mt1"></div>
+    <div class="court" id="ct1"></div>
+    <p class="sides" id="sd1"></p>
+    <div class="shr aonly" id="sh1"></div>
+    <form class="mf" data-c="1" hidden><input id="mi1" list="mlist" maxlength="24" autocomplete="off" data-ph="name" placeholder="Your name" aria-label="Your name"><button data-t="addP">Add</button></form>
+    <p class="msg" id="m1" aria-live="polite"></p>
+    <button type="button" class="clr" id="x1" data-c="1" hidden data-t="clear">Clear court</button>
+  </article>
+  <article class="box">
+    <div class="head"><h2><span data-t="court">Court</span> 2</h2><span class="st" id="st2"></span></div>
+    <div class="allow" id="aw2"></div>
+    <div class="am" id="mt2"></div>
+    <div class="court" id="ct2"></div>
+    <p class="sides" id="sd2"></p>
+    <div class="shr aonly" id="sh2"></div>
+    <form class="mf" data-c="2" hidden><input id="mi2" list="mlist" maxlength="24" autocomplete="off" data-ph="name" placeholder="Your name" aria-label="Your name"><button data-t="addP">Add</button></form>
+    <p class="msg" id="m2" aria-live="polite"></p>
+    <button type="button" class="clr" id="x2" data-c="2" hidden data-t="clear">Clear court</button>
+  </article>
+  <article class="box">
+    <div class="head"><h2><span data-t="court">Court</span> 3</h2><span class="st" id="st3"></span></div>
+    <div class="allow" id="aw3"></div>
+    <div class="am" id="mt3"></div>
+    <div class="court" id="ct3"></div>
+    <p class="sides" id="sd3"></p>
+    <div class="shr aonly" id="sh3"></div>
+    <form class="mf" data-c="3" hidden><input id="mi3" list="mlist" maxlength="24" autocomplete="off" data-ph="name" placeholder="Your name" aria-label="Your name"><button data-t="addP">Add</button></form>
+    <p class="msg" id="m3" aria-live="polite"></p>
+    <button type="button" class="clr" id="x3" data-c="3" hidden data-t="clear">Clear court</button>
+  </article>
+</main>
+<datalist id="mlist"></datalist>
+
+<style>
+.sec{max-width:1240px;margin:0 auto;padding:16px 16px 0}
+.sec h2{font-size:32px}
+.msub{margin:4px 0 0;color:var(--muted);font-size:15px;max-width:70ch}
+.groups{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.grp{border:1px solid var(--edge);border-radius:12px;padding:10px 12px;display:grid;gap:8px;align-content:start}
+.gh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-weight:600}
+.gh small{color:var(--muted);font-weight:400;font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.bar span{height:6px;border-radius:3px;background:var(--edge)}
+.bar span.on{background:var(--acc)}
+.wl{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.wl li{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:999px;padding:4px 4px 4px 12px;font-weight:600;font-size:15px}
+.wl li.solo{padding-inline-end:12px}
+.wl li.rest{opacity:.6;font-style:italic}
+.wl .rb{min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-size:13px;font-weight:700;font-style:normal}
+.rgrp{border-style:dashed}
+.cpw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:6px;border-top:1px solid var(--edge)}
+.cpw input{min-height:40px;font-size:16px;padding:0 10px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);flex:0 1 14em}
+.cpw button{min-height:40px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+.cpw small{color:var(--muted)}
+.restbox{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.restbox.on{background:light-dark(#fff4cc,#3a3214)}
+.restbox p{margin:2px 0 0}
+.restbtn{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--mat);color:#fff;font-weight:700;font-size:16px}
+.restbox.on .restbtn{background:var(--acc);color:#1b1500}
+.wl li.long{box-shadow:inset 0 0 0 2px var(--acc)}
+.wl small{color:var(--muted);font-weight:400;font-size:13px;margin-inline-start:4px}
+.wl i{font-style:normal;color:var(--muted);font-size:13px;margin-inline-end:2px}
+.wl .lv{margin-inline-start:4px}
+.wl .rm{width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--ink)}
+.empty{color:var(--muted);margin:0}
+</style>
+<section class="sec aonly">
+  <div class="box">
+    <div>
+      <h2 data-t="waiting">Waiting</h2>
+      <p class="msub" data-t="waitSub">Players waiting for a court at their level, in arrival order. They move onto a court automatically.</p>
+    </div>
+    <div class="groups" id="wg"></div>
+  </div>
+</section>
+
+<style>
+.ptop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.ptools{display:flex;flex-wrap:wrap;gap:8px}
+.ptools button{min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+.ptools button[aria-pressed=true]{background:var(--mat);border-color:var(--mat);color:#fff}
+.ptools .arm{border-color:#d33;color:#d33}
+.ptot{font-weight:600}
+.ptot b{font-size:22px}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pl li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;align-items:center;gap:10px}
+.pl .pn{display:flex;align-items:center;gap:6px;font-weight:600;overflow-wrap:anywhere}
+.pl .tr{height:14px;border-radius:7px;background:var(--bg);overflow:hidden}
+.pl .fl{display:block;height:100%;border-radius:7px;background:var(--mat)}
+.pl .c{font-weight:700;min-width:4.5em;text-align:end}
+.pl li.zero .c{color:var(--muted);font-weight:600}
+</style>
+<section class="sec aonly">
+  <div class="box">
+    <div class="ptop">
+      <div>
+        <h2 data-t="playsT">Games played</h2>
+        <p class="msub" id="psub"></p>
+      </div>
+      <div class="ptools">
+        <div class="seg" role="group" aria-label="Sort"><button type="button" data-s="most" aria-pressed="true" data-t="most">Most</button><button type="button" data-s="least" aria-pressed="false" data-t="least">Fewest</button></div>
+        <button type="button" id="prst" hidden data-t="reset">Start a new count</button>
+      </div>
+    </div>
+    <p class="ptot" id="ptot"></p>
+    <ul class="pl" id="pl"></ul>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--edge);background:none;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:light-dark(#e3efe7,#1c3527)}
+.chip i{font-style:normal;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools input,.tools select{min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+#q,#an{flex:1 1 200px}
+.tools button{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#1b1500;font-weight:700}
+.ml{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.ml .qb{min-height:38px;padding:0 10px;border:0;border-radius:8px;background:var(--acc);color:#1b1500;font-weight:700;font-size:14px;white-space:nowrap}
+.ml small{display:block;color:var(--muted);font-weight:400;font-size:13px}
+.ml select{min-height:38px;font-size:15px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ml .rj{min-height:38px;padding:0 10px;border:1px solid var(--edge);border-radius:8px;background:none;color:var(--ink);font-weight:600;font-size:14px}
+.pick input{flex:1 1 160px;min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+#rql{grid-template-columns:1fr}
+#rql li{gap:10px}
+#rql .who{flex:1 1 14em}
+#rpw{min-height:34px;width:11em;font-size:15px;padding:0 8px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink)}
+.ml .ty{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--edge);background:none;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
+.ml .ty.old{background:light-dark(#e3f3e9,#173a26);color:light-dark(#1d7a4a,#6fd69b);border-color:transparent}
+.ml .where{font-size:13px;color:var(--muted);white-space:nowrap}
+#qall{background:var(--mat);color:#fff}
+#qall[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--mat)}
+.ml li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--edge);border-radius:12px;min-height:56px}
+.ml li.empty{border-style:dashed}
+.who{flex:1 1 7em;font-weight:600;overflow-wrap:anywhere}
+.ctl{display:flex;gap:4px}
+.ctl button{width:38px;height:38px;border-radius:8px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font-size:15px}
+.ctl button:disabled{opacity:.3;cursor:default}
+.ctl .arm{color:#d33;border-color:#d33}
+</style>
+<style>
+.shr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px}
+.shr b{font-size:18px}
+.shr small{color:var(--muted)}
+.shr button{min-width:44px;min-height:40px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:700;font-size:16px}
+.shr button.plus{background:var(--acc);border-color:var(--acc);color:#1b1500;padding:0 12px}
+.shr button:disabled{opacity:.35;cursor:default}
+.bset{display:flex;flex-wrap:wrap;gap:10px 16px}
+.bset label{display:flex;align-items:center;gap:8px;font-weight:600}
+.bset .chk input{width:20px;height:20px;min-height:0;padding:0}
+.bset input{width:7em;min-height:44px;font-size:16px;padding:0 10px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.kpi{border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
+.kpi span{display:block;font-size:13px;color:var(--muted)}
+.kpi b{font-size:24px;font-family:"Barlow Condensed","Noto Sans Thai",sans-serif}
+.kpi.due b{color:#b03a2e}
+.scroll{overflow-x:auto}
+.bt{width:100%;border-collapse:collapse;font-size:15px}
+.bt th{text-align:start;font-size:13px;color:var(--muted);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--edge)}
+.bt td{padding:8px;border-bottom:1px solid var(--edge);vertical-align:middle}
+.bt td.n,.bt th.n{text-align:end;font-variant-numeric:tabular-nums}
+.bt .who{display:flex;align-items:center;gap:6px}
+.pay{min-height:38px;padding:0 12px;border:0;border-radius:8px;background:var(--acc);color:#1b1500;font-weight:700;white-space:nowrap}
+.free{display:inline-block;padding:1px 8px;border-radius:999px;background:light-dark(#e3f3e9,#173a26);color:light-dark(#1d7a4a,#6fd69b);font-weight:700;font-size:12px}
+.paid{display:inline-flex;align-items:center;gap:6px;color:light-dark(#1d7a4a,#6fd69b);font-weight:700;white-space:nowrap}
+.paid button{min-height:32px;padding:0 8px;border:1px solid var(--edge);border-radius:8px;background:none;color:var(--muted);font-size:13px}
+.btools{display:flex;flex-wrap:wrap;gap:8px}
+.btools button{min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+@media(max-width:600px){.bt.stack thead{display:none}.bt.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--edge)}.bt.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.bt.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted);font-size:13px}}
+</style>
+<section class="sec aonly">
+  <div class="box">
+    <div>
+      <h2 data-t="billT">Payments</h2>
+      <p class="msub" data-t="billSub">Each player pays the court fee for every game they play, plus an equal share of each shuttle used while they were on court.</p>
+    </div>
+    <div class="bset">
+      <label><span data-t="feeL">Court fee per game (฿)</span><input id="bfee" type="number" min="0" step="1" inputmode="decimal"></label>
+      <label><span data-t="spL">Price per shuttle (฿)</span><input id="bsp" type="number" min="0" step="1" inputmode="decimal"></label>
+      <span class="chk"><b data-t="freeL">No court fee for:</b></span>
+      <label class="chk"><input type="checkbox" id="bfo"><span data-t="tOld">Old member</span></label>
+      <label class="chk"><input type="checkbox" id="bfn"><span data-t="tNew">New member</span></label>
+    </div>
+    <div class="kpis" id="bk"></div>
+    <p class="msub" id="bpc"></p>
+    <div class="btools"><button type="button" id="bcopy" data-t="copyB">Copy summary</button></div>
+    <p class="msg" id="bm" aria-live="polite"></p>
+    <div class="scroll"><table class="bt stack"><thead><tr><th data-t="thName">Player</th><th class="n" data-t="thGames">Games</th><th class="n" data-t="thCourt">Court fee</th><th class="n" data-t="thShut">Shuttles</th><th class="n" data-t="thTotal">Total</th><th data-t="thPay">Payment</th></tr></thead><tbody id="bb"></tbody></table></div>
+  </div>
+</section>
+
+<style>
+.hsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hsel select,.hsel input{min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hsel input{flex:1 1 200px}
+.hsel button{min-height:44px;padding:0 14px;border:2px solid var(--edge);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:150px}
+.months div{display:grid;grid-template-rows:auto 1fr auto;height:100%;text-align:center;font-size:12px;color:var(--muted);gap:4px}
+.months .col{display:flex;align-items:flex-end;justify-content:center}
+.months .col span{display:block;width:70%;background:var(--mat);border-radius:4px 4px 0 0;min-height:2px}
+.months b{font-size:13px;color:var(--ink)}
+.hnote{font-size:13px;color:var(--muted);margin:0}
+.days{display:grid;gap:8px}
+.dl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dl li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;border:1px solid var(--edge);border-radius:12px}
+.dl .dd{font-weight:700;flex:1 1 12em}
+.dl .ds{color:var(--muted);font-size:14px}
+.dl .dt{font-weight:700}
+.dl button{min-height:38px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:none;color:var(--ink);font-weight:600}
+.dl button.arm{border-color:#c0392b;color:#fff;background:#c0392b}
+.dl li.empty{color:var(--muted);border-style:dashed}
+.yreset{display:grid;gap:8px;margin-top:8px;padding:14px;border:2px dashed light-dark(#e3a59c,#7a3a31);border-radius:12px}
+.yreset h3{font-size:22px;color:light-dark(#b03a2e,#f3b8ae)}
+.yreset input{flex:0 1 10em;letter-spacing:.2em}
+.yreset button{border-color:#c0392b!important;color:#fff!important;background:#c0392b!important}
+.yreset button:disabled{opacity:.4;cursor:not-allowed}
+</style>
+<section class="sec aonly hpage" id="hist">
+  <div class="box">
+    <div><h2 data-t="histT">Yearly play history</h2><p class="msub" data-t="histD">Saved each time an admin closes the day. Today's games count too, until the day is closed.</p></div>
+    <div class="hsel"><select id="hy" aria-label="Year"></select><input id="hq" type="search" data-ph="search" placeholder="Search members" aria-label="Search members"><button type="button" id="hcopy" data-t="copyT">Copy table</button></div>
+    <div class="kpis" id="hk"></div>
+    <div><h3 data-t="perMonth">Games per month</h3><div class="months" id="hm"></div></div>
+    <p class="msg" id="hmsg" aria-live="polite"></p>
+    <div class="scroll" id="hscroll"><table class="bt stack"><thead><tr><th data-t="thName">Player</th><th class="n" data-t="thDays">Days</th><th class="n" data-t="thGames">Games</th><th class="n" data-t="thCourt">Court fee</th><th class="n" data-t="thShut">Shuttles</th><th class="n" data-t="thTotal">Total</th><th class="n" data-t="thPaidAmt">Paid</th></tr></thead><tbody id="hb"></tbody></table></div>
+    <div class="days">
+      <h3 data-t="daysT">Saved days</h3>
+      <p class="msub" data-t="daysD">Each closed day of the selected year. Delete one to remove it from everyone's history.</p>
+      <ul class="dl" id="hdl"></ul>
+      <p class="msg" id="hdm" aria-live="polite"></p>
+    </div>
+    <div class="yreset">
+      <div><h3 id="yrT"></h3><p class="msub" id="yrD"></p></div>
+      <form class="hsel" id="yrf"><input id="yri" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Year"><button id="yrb" disabled></button></form>
+      <p class="msg" id="yrm" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section class="sec aonly mpage" id="admins">
+  <div class="box">
+    <h2 data-t="admT">Admin accounts</h2>
+    <p class="msub" data-t="admD">These IDs can open the admin pages.</p>
+    <ul class="ml" id="adl"></ul>
+    <p class="msub" data-t="admHow">To add an admin: the person signs up as a member, you approve them, then tap "Make admin" next to their name on the member list.</p>
+    <p class="msg" id="adm" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="sec aonly mpage" id="reqs" hidden>
+  <div class="box">
+    <h2 id="rqh"></h2>
+    <p class="msg" id="rqm" aria-live="polite"></p>
+    <ul class="ml" id="rql"></ul>
+  </div>
+</section>
+
+<section class="sec aonly mpage">
+  <div class="box">
+    <div>
+      <h2 data-t="members">Members</h2>
+      <p class="msub" data-t="msub">Levels go Rookie → Beginner → Novice → Standard → Practicer. Tap + Line to put a member in the queue. Organizers can add members and move them up or down a level.</p>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filter by level"></div>
+    <div class="tools"><input id="q" type="search" data-ph="search" placeholder="Search members" aria-label="Search members"><button type="button" id="qall" hidden></button></div>
+    <form class="tools" id="addf" hidden><input id="an" maxlength="24" data-ph="mname" placeholder="Member name" aria-label="Member name"><select id="al" aria-label="Level"></select><select id="aty" aria-label="Member type"></select><button data-t="add">Add member</button></form>
+    <p class="msg" id="mm" aria-live="polite"></p>
+    <ul class="ml" id="ml"></ul>
+  </div>
+</section>
+
+<style>
+footer{max-width:1240px;margin:0 auto;padding:16px 16px 28px;color:var(--muted);font-size:14px}
+.note{margin:0 0 6px;color:var(--ink);font-weight:600}
+.note:empty{display:none}
+footer p{margin:0}
+</style>
+<footer>
+  <p class="note" id="note">Loading the queue…</p>
+  <p class="aonly" data-t="foot">Everything updates live for everyone with this page open. Names not on the member list play as guests and are matched with other guests when matching by level.</p>
+</footer>
+
+<script src="firebase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@12.19.0/firebase-firestore-compat.js"></script>
+<script>
+{
+const T={
+  en:{title:"Pueng Yi Heng Badminton Court",sub:"3 courts, up to 4 players each, matched automatically.",autoT:"Auto match",autoSub:"Add players to the line from the Members page. The system puts them on courts using their wait time and level.",toQ:"+ Line",toQL:n=>`Add ${n} to the line`,inQ:"In line",onC:n=>`On court ${n}`,addAll:n=>`Add all ${n} shown to the line`,requeue:"Back in line after a game",requeueD:"When a court is cleared, its players go back to the end of the line.",modeL:"Matching",mLevel:"By level",mTime:"By sign-up time",mMix:"Level + time",mNear:"Within 1 level",mScore:"Time + level score",notConfigured:"This site isn't connected to Firebase yet. Fill in firebase-config.js (see README).",netErr:"No connection. Check the internet and try again.",lastAdm:"You can't remove yourself or the last admin.",mkAdm:"Make admin",rmAdm:"Remove admin",admHow:"To add an admin: the person signs up as a member, you approve them, then tap Make admin next to their name on the member list.",cpwT:"Change password",cpwNew:"New password (6+ characters)",cpwBtn:"Save",cpwDone:"Password changed.",cpwRelogin:"For safety, sign out and sign in again, then change your password.",regSend:"Send member request",daysT:"Saved days",daysD:"Each closed day of the selected year. Delete one to remove it from everyone's history.",dayStat:(p,g)=>`${p} players · ${g} games`,delDay:"Delete",delConfirm:"Tap again to delete",noDays:"No closed days saved for this year yet.",dayDeleted:d=>`Deleted the day ${d}.`,yrT:y=>`Reset the play history for ${y}`,yrD:(y,n,c)=>`Deletes all ${n} saved days of ${y} for every member (games, fees, shuttles, payments). Use it when you start a new season. This can\'t be undone, so copy the table first if you want to keep it. A new calendar year always starts from zero by itself. Type ${c} to confirm.`,yrB:y=>`Reset ${y}`,yrDone:(y,n)=>`History for ${y} reset: ${n} saved days deleted.`,pgHist:"History",histT:"Yearly play history",histD:"Saved each time an admin closes the day. Today's games count too, until the day is closed.",copyT:"Copy table",perMonth:"Games per month",thDays:"Days",thPaidAmt:"Paid",hkDays:"Days played",hkPlayers:"Players",hkGames:"Games",noHist:"No games recorded for this year.",myYear:(y,d,g,a)=>`${y}: ${d} days, ${g} games, ${a} in total`,restB:"Take a break",resumeB:"Back to play",restS:"On a break",restG:n=>`On a break (${n})`,restGD:"Skipped by matching until they come back.",restOffT:"Need a rest?",restOffD:"Take a break and matching will skip you. You keep your games and bill.",restOnT:"You're on a break",restOnD:"Matching is skipping you. Tap Back to play to rejoin the end of the line.",fullscr:"Full screen",lkD:"Court screen (TV)",backLogin:"Back to sign in",pendNote:u=>`Your sign-up (${u}) is waiting for approval.`,lkR:"Sign-up page",uid:"ID",pw:"Password",pw2:"Confirm password",remember:"Keep me signed in on this device",signIn:"Sign in",noAcctQ:"No account yet?",needLogin:"Enter your ID and password.",badLogin:"Wrong ID or password.",admNoRights:"This admin ID needs an organizer (Editor) Claude account. Showing the player page.",badUid:"ID: 3–20 characters, a–z, 0–9, dot, dash or underscore.",shortPw:"Password must be at least 6 characters.",pwMismatch:"Passwords don't match.",uidTaken:"That ID is already taken.",uidHint:"e.g. ploy88",pwHint:"At least 6 characters",bootT:"Set up the first admin account",bootD:"No admin account exists yet. Create the first admin ID and password now. This form disappears once it's done.",bootB:"Create admin account",admT:"Admin accounts",admD:"These IDs sign in to the admin pages. They also need an organizer (Editor) Claude account.",admAdd:"Add admin",admMade:u=>`Admin account ${u} created.`,you:"(you)",resetPw:"Set new password",pwReset:"Password changed.",save:"Save",cancel:"Cancel",noMemberLink:"Your ID isn't a member yet. Send a member request so an organizer can approve you.",pgMain:"Courts & line",pgMem:"Members",lkM:"Members page",tNew:"New member",tOld:"Old member",tyTog:"Tap to switch between new and old member",freeL:"No court fee for:",recL:"Record",regType:"Member type",regPhone:"Phone (optional)",regLv:"Your level (your guess)",regLvNo:"Not sure",regDone:n=>`You're a member: ${n}. Sign in as player to see your bill.`,tel:"Phone",selfLv:l=>`Says they're ${l}`,logout:"Sign out",loginT:"Sign in",acct:n=>`Claude account: ${n}`,rPlayer:"Player",rPlayerD:"See who is on each court and your own bill.",goP:"Sign in as player",rAdmin:"Admin",rAdminD:"Run the line, change settings and collect payments.",goA:"Sign in as admin",pinPh:"Admin PIN",noPin:"No PIN set yet: organizers can sign in right away and set one on the admin page.",notAdm:"This account isn't an organizer, so it can't open the admin page.",checking:"Checking your access…",badPin:"Wrong PIN.",locked:n=>`Too many tries. Wait ${n} seconds.`,pinL:"Admin PIN",pinSave:"Save PIN",pinOff:"Turn off PIN",pinOn:"PIN is on.",pinNone:"No PIN: any organizer account can sign in as admin.",pinBad:"Use 4 to 8 digits.",pinSaved:"PIN saved.",pinCleared:"PIN turned off.",asP:"Player",asA:"Admin",linksT:"Links",lkP:"Player page",lkA:"Admin page",copyL:"Copy",lkCopied:"Link copied.",lkHint:"Select the link and copy it.",noAdm:"This link is for organizers. You're seeing the player page.",thDay:"Day",thNight:"Dark",paidOut:"Paid · done",outQ:n=>`${n} has paid and was taken out of the line.`,outCourt:n=>`${n} has paid. They finish this game and won't go back in line.`,regT:"Become a member",regSub:"Choose an ID and password. You can sign in right away; once an organizer approves you, you'll see your own bill.",regName:"Nickname",regLine:"LINE ID (optional)",regExist:"I'm already a member",regNew:"I'm a new member",regBtn:"Register",regWait:(n,u)=>`Member request sent: ${n}${u?` (ID ${u})`:""}. Waiting for an organizer to approve.`,regCancel:"Cancel request",regTaken:"That name is already a member. Choose it from the list instead.",regView:"Ask an organizer for Contributor access to register.",noAcct:"Sign in to Claude to register.",hello:n=>`Hi ${n}`,reqT:n=>`Membership requests (${n})`,reqNew:"Create a new record",reqLink:n=>`Link to existing record: ${n}`,approve:"Approve",reject:"Reject",linked:"Account linked",unlink:"Unlink",myT:n=>`Your bill · ${n}`,myPick:"See what you owe: choose your name",myOpt:"Choose your name",myBtn:"That's me",myChange:"Not you? Change name",myNone:"No games yet.",myDue:a=>`Still owed ${a}`,myPaid:"Paid in full",shL:"Shuttles this game",shUnit:"",perCourt:(c,n)=>`Court ${c}: ${n}`,shGame:n=>`this game ${n}`,shAdd:"+1 shuttle",shSub:"Remove last shuttle",billT:"Payments",billSub:"Each player pays the court fee for every game they play, plus an equal share of each shuttle used while they were on court. Every new game starts with 1 shuttle. Organizers choose which member types skip the court fee; guests always pay it.",mfL:"Registered members don't pay the court fee",freeTag:"member",freeCourt:"Free",feeL:"Court fee per game (฿)",spL:"Price per shuttle (฿)",kTotal:"Total to collect",kPaid:"Collected",kDue:"Still owed",kShut:"Shuttles used",copyB:"Copy summary",copied:"Summary copied.",thName:"Player",thGames:"Games",thCourt:"Court fee",thShut:"Shuttles",thTotal:"Total",thPay:"Payment",payB:a=>`Mark paid ${a}`,paidL:"Paid",undo:"Undo",owes:a=>`owes ${a}`,noBill:"No games yet.",sumHead:d=>`Badminton payments ${d}`,sumLine:(n,g,a,st)=>`${n}: ${g} games = ${a}${st}`,sumPaid:" (paid)",sumTot:(a,b)=>`Total ${a} · still owed ${b}`,tallyP:n=>`<b>${n}</b> of 12 spots taken`,vPlayer:"Player view",vAdmin:"Admin view",adminTag:"Admin",autoOn:"Auto match on",autoOff:"Auto match off",offHint:"Auto match is off here. Add players by hand.",addP:"Add",allowL:"Levels:",allowT:(l,on)=>`${l}: ${on?"allowed on this court":"not allowed on this court"}`,dScore:n=>`The first person in line always plays next. The other 3 spots go to the highest scores: minutes waited, minus ${n} minutes for each level of difference from the first person. A court starts as soon as 4 people are waiting.`,perLvl:"1 level of difference counts as",score:n=>`score ${n}`,first:"next up",sides:(a,b)=>`Left ${a}  vs  Right ${b}`,dNear:"Players are matched right away with the same level or one level above or below. Everyone on a court is within 1 level of each other.",after:"Mix levels after",min:n=>`${n} min`,dLevel:"Only players of the same level play together. A court opens when 4 players of one level are waiting.",bal:"When a court fills up, the two sides are arranged so their levels are as even as possible.",dTime:"First come, first served: the next 4 people in line take the next free court, whatever their level.",dMix:n=>`Same level first. Once someone has waited ${n} minutes, they can also be matched with the level just above or below theirs.`,modeRO:"Organizers set the minutes per level.",inLine:n=>`${n} in line`,waited:n=>n<1?"just now":`${n} min`,longT:"Waited long enough to match a nearby level",playsT:"Games played",pSince:d=>`Counted each time a player goes on court, since ${d}.`,pAll:"Counted each time a player goes on court.",noPlays:"No games yet.",games:n=>n===1?"1 game":`${n} games`,played:n=>`played ${n}`,most:"Most",least:"Fewest",reset:"Close the day & start new",resetC:"Tap again to close the day",ptot:(n,p)=>`<b>${n}</b> plays by <b>${p}</b> players`,find:"Find a game",court:"Court",open:"Open",full:"Full",left:n=>n===1?"1 spot left":n+" spots left",name:"Your name",remove:"Remove",clear:"Clear court",confirm:"Tap again to clear",tally:(n,w)=>`<b>${n}</b> of 12 spots taken · <b>${w}</b> waiting`,loading:"Loading the queue…",slow:"Can't reach the queue right now — what you see may be out of date.",readonly:"You can see the queue, but you don't have permission to sign up.",signedout:"Sign in to Claude to see and join the queue.",needName:"Type a name first.",dup:"That name is already on a court or in line.",err:"Couldn't save that. Please try again.",placed:(n,c)=>`${n} is on court ${c}.`,queued:n=>`${n} is in line and will be placed on a court automatically.`,waiting:"Waiting",waitSub:"Players waiting for a court at their level, in arrival order. They move onto a court automatically.",noWait:"No one is waiting.",guest:"Guest",waitN:n=>`${n} waiting`,need:n=>`${n} more to start a court`,busy:"Waiting for a free court",foot:"Everything updates live for everyone with this page open. Names not on the member list play as guests and are matched with other guests when matching by level.",members:"Members",msub:"Levels go Rookie → Beginner → Novice → Standard → Practicer. Tap + Line to put a member in the queue. Organizers can add members and move them up or down a level.",search:"Search members",mname:"Member name",add:"Add member",up:"Upgrade",down:"Downgrade",del:"Remove member",all:"All",none:"No members registered yet.",nomatch:"No members match.",exists:"That member is already registered.",readM:"Only organizers can add members or change levels."},
+  th:{title:"สนามแบดมินตัน ปึงอี่เฮง",sub:"มี 3 สนาม สนามละไม่เกิน 4 คน จัดลงสนามอัตโนมัติ",autoT:"จับคู่อัตโนมัติ",autoSub:"เพิ่มผู้เล่นเข้าคิวได้จากหน้าสมาชิก ระบบจะจัดลงสนามโดยคำนวณจากเวลาที่รอและระดับผู้เล่น",toQ:"+ เข้าคิว",toQL:n=>`เพิ่ม ${n} เข้าคิว`,inQ:"ในคิว",onC:n=>`สนาม ${n}`,addAll:n=>`เพิ่มทั้ง ${n} คนที่แสดงเข้าคิว`,requeue:"เล่นจบแล้วกลับเข้าคิวอัตโนมัติ",requeueD:"เมื่อล้างสนาม ผู้เล่นในสนามนั้นจะกลับไปต่อท้ายคิว",modeL:"วิธีจับคู่",mLevel:"ตามระดับ",mTime:"ตามเวลาลงชื่อ",mMix:"ระดับ + เวลา",mNear:"±1 ระดับ",mScore:"คำนวณเวลา + ระดับ",notConfigured:"เว็บนี้ยังไม่ได้เชื่อมกับ Firebase ให้ใส่ค่าในไฟล์ firebase-config.js (ดู README)",netErr:"เชื่อมต่ออินเทอร์เน็ตไม่ได้ ลองใหม่อีกครั้ง",lastAdm:"ถอดสิทธิ์ตัวเองหรือแอดมินคนสุดท้ายไม่ได้",mkAdm:"ตั้งเป็นแอดมิน",rmAdm:"ถอดแอดมิน",admHow:"วิธีเพิ่มแอดมิน: ให้คนนั้นสมัครสมาชิก แล้วคุณอนุมัติ จากนั้นกด ตั้งเป็นแอดมิน ข้างชื่อในรายชื่อสมาชิก",cpwT:"เปลี่ยนรหัสผ่าน",cpwNew:"รหัสผ่านใหม่ (6 ตัวขึ้นไป)",cpwBtn:"บันทึก",cpwDone:"เปลี่ยนรหัสผ่านแล้ว",cpwRelogin:"เพื่อความปลอดภัย ให้ออกจากระบบแล้วเข้าใหม่ก่อนเปลี่ยนรหัสผ่าน",regSend:"ส่งคำขอเป็นสมาชิก",daysT:"บันทึกรายวัน",daysD:"ทุกวันที่ปิดยอดไว้ในปีที่เลือก กดลบเพื่อเอาวันนั้นออกจากประวัติของทุกคน",dayStat:(p,g)=>`ผู้เล่น ${p} คน · ${g} เกม`,delDay:"ลบ",delConfirm:"แตะอีกครั้งเพื่อลบ",noDays:"ยังไม่มีวันที่ปิดยอดในปีนี้",dayDeleted:d=>`ลบวันที่ ${d} แล้ว`,yrT:y=>`รีเซ็ตประวัติการเล่นปี ${y}`,yrD:(y,n,c)=>`ลบประวัติที่บันทึกไว้ทั้งหมด ${n} วันของปี ${y} ของสมาชิกทุกคน (เกม ค่าสนาม ค่าลูก การจ่ายเงิน) ใช้ตอนเริ่มฤดูกาลใหม่ ลบแล้วย้อนกลับไม่ได้ ถ้าต้องการเก็บไว้ให้กดคัดลอกตารางก่อน ปีปฏิทินใหม่จะเริ่มนับจากศูนย์เองอยู่แล้ว พิมพ์ ${c} เพื่อยืนยัน`,yrB:y=>`รีเซ็ต ${y}`,yrDone:(y,n)=>`รีเซ็ตประวัติปี ${y} แล้ว ลบไป ${n} วัน`,pgHist:"ประวัติ",histT:"ประวัติการเล่นรายปี",histD:"บันทึกทุกครั้งที่แอดมินปิดยอดวัน เกมของวันนี้นับรวมด้วยจนกว่าจะปิดยอด",copyT:"คัดลอกตาราง",perMonth:"จำนวนเกมรายเดือน",thDays:"วันที่มา",thPaidAmt:"จ่ายแล้ว",hkDays:"วันที่มีการเล่น",hkPlayers:"ผู้เล่น",hkGames:"เกม",noHist:"ยังไม่มีบันทึกการเล่นในปีนี้",myYear:(y,d,g,a)=>`${y}: มาเล่น ${d} วัน · ${g} เกม · ค่าใช้จ่ายรวม ${a}`,restB:"พัก",resumeB:"กลับมาเล่น",restS:"พักอยู่",restG:n=>`พักอยู่ (${n})`,restGD:"ระบบจะข้ามไปตอนจับคู่ จนกว่าจะกลับมาเล่น",restOffT:"อยากพักไหม?",restOffD:"กดพัก แล้วระบบจะข้ามคุณไปตอนจับคู่ จำนวนเกมและค่าใช้จ่ายยังอยู่ครบ",restOnT:"คุณกำลังพักอยู่",restOnD:"ระบบกำลังข้ามคุณตอนจับคู่ กด กลับมาเล่น เพื่อต่อท้ายคิวอีกครั้ง",fullscr:"เต็มจอ",lkD:"หน้าจอแสดงผลสนาม (ทีวี)",backLogin:"กลับไปหน้าเข้าสู่ระบบ",pendNote:u=>`คำขอสมัครของคุณ (${u}) กำลังรอการอนุมัติ`,lkR:"หน้าสมัครสมาชิก",uid:"ID",pw:"รหัสผ่าน",pw2:"ยืนยันรหัสผ่าน",remember:"จำการเข้าสู่ระบบในเครื่องนี้",signIn:"เข้าสู่ระบบ",noAcctQ:"ยังไม่มีบัญชี?",needLogin:"กรุณาใส่ ID และรหัสผ่าน",badLogin:"ID หรือรหัสผ่านไม่ถูกต้อง",admNoRights:"ID แอดมินนี้ต้องใช้คู่กับบัญชี Claude ที่มีสิทธิ์ผู้จัด (Editor) จึงแสดงหน้าผู้เล่นแทน",badUid:"ID ต้องยาว 3–20 ตัว ใช้ a–z, 0–9, จุด, ขีด หรือขีดล่าง",shortPw:"รหัสผ่านต้องมีอย่างน้อย 6 ตัว",pwMismatch:"รหัสผ่านไม่ตรงกัน",uidTaken:"ID นี้มีคนใช้แล้ว",uidHint:"เช่น ploy88",pwHint:"อย่างน้อย 6 ตัว",bootT:"ตั้งบัญชีแอดมินบัญชีแรก",bootD:"ยังไม่มีบัญชีแอดมิน สร้าง ID และรหัสผ่านของแอดมินคนแรกได้เลย ฟอร์มนี้จะหายไปเมื่อสร้างเสร็จ",bootB:"สร้างบัญชีแอดมิน",admT:"บัญชีแอดมิน",admD:"ID เหล่านี้เข้าหน้าแอดมินได้ และต้องใช้คู่กับบัญชี Claude ที่มีสิทธิ์ผู้จัด (Editor)",admAdd:"เพิ่มแอดมิน",admMade:u=>`สร้างบัญชีแอดมิน ${u} แล้ว`,you:"(คุณ)",resetPw:"ตั้งรหัสผ่านใหม่",pwReset:"เปลี่ยนรหัสผ่านแล้ว",save:"บันทึก",cancel:"ยกเลิก",noMemberLink:"ID ของคุณยังไม่ได้เป็นสมาชิก ส่งคำขอเป็นสมาชิกเพื่อให้ผู้จัดอนุมัติ",pgMain:"สนามและคิว",pgMem:"สมาชิก",lkM:"หน้ารายชื่อสมาชิก",tNew:"สมาชิกใหม่",tOld:"สมาชิกเก่า",tyTog:"แตะเพื่อสลับสมาชิกใหม่/เก่า",freeL:"ยกเว้นค่าสนามสำหรับ:",recL:"รายชื่อ",regType:"ประเภทสมาชิก",regPhone:"เบอร์โทร (ไม่บังคับ)",regLv:"ระดับมือของคุณ (ประเมินเอง)",regLvNo:"ไม่แน่ใจ",regDone:n=>`คุณเป็นสมาชิกแล้ว: ${n} เข้าสู่ระบบผู้เล่นเพื่อดูค่าใช้จ่าย`,tel:"โทร",selfLv:l=>`ประเมินตัวเองว่า ${l}`,logout:"ออกจากระบบ",loginT:"เข้าสู่ระบบ",acct:n=>`บัญชี Claude: ${n}`,rPlayer:"ผู้เล่น",rPlayerD:"ดูรายชื่อในสนามและค่าใช้จ่ายของคุณ",goP:"เข้าสู่ระบบผู้เล่น",rAdmin:"แอดมิน",rAdminD:"จัดคิว ตั้งค่า และเก็บเงิน",goA:"เข้าสู่ระบบแอดมิน",pinPh:"รหัสแอดมิน",noPin:"ยังไม่ได้ตั้งรหัส ผู้จัดเข้าได้ทันที แล้วตั้งรหัสในหน้าแอดมิน",notAdm:"บัญชีนี้ไม่ใช่ผู้จัด จึงเข้าหน้าแอดมินไม่ได้",checking:"กำลังตรวจสอบสิทธิ์…",badPin:"รหัสไม่ถูกต้อง",locked:n=>`ใส่รหัสผิดหลายครั้ง รอ ${n} วินาที`,pinL:"รหัสแอดมิน",pinSave:"บันทึกรหัส",pinOff:"ไม่ใช้รหัส",pinOn:"เปิดใช้รหัสอยู่",pinNone:"ไม่มีรหัส: บัญชีผู้จัดเข้าหน้าแอดมินได้เลย",pinBad:"ใช้ตัวเลข 4–8 หลัก",pinSaved:"บันทึกรหัสแล้ว",pinCleared:"ปิดการใช้รหัสแล้ว",asP:"ผู้เล่น",asA:"แอดมิน",linksT:"ลิงก์",lkP:"หน้าผู้เล่น",lkA:"หน้าแอดมิน",copyL:"คัดลอก",lkCopied:"คัดลอกลิงก์แล้ว",lkHint:"เลือกข้อความลิงก์แล้วคัดลอกเอง",noAdm:"ลิงก์นี้สำหรับผู้จัด คุณกำลังเห็นหน้าผู้เล่น",thDay:"Day",thNight:"Dark",paidOut:"จ่ายแล้ว · เลิกเล่น",outQ:n=>`${n} จ่ายเงินแล้ว และถูกนำออกจากคิว`,outCourt:n=>`${n} จ่ายเงินแล้ว จะเล่นเกมนี้ให้จบ และไม่กลับเข้าคิวอีก`,regT:"สมัครสมาชิก",regSub:"ตั้ง ID และรหัสผ่านของคุณ เข้าสู่ระบบได้ทันที และเมื่อผู้จัดอนุมัติแล้วจะเห็นค่าใช้จ่ายของคุณเอง",regName:"ชื่อเล่น",regLine:"LINE ID (ไม่บังคับ)",regExist:"เป็นสมาชิกอยู่แล้ว",regNew:"สมาชิกใหม่",regBtn:"สมัครสมาชิก",regWait:(n,u)=>`ส่งคำขอเป็นสมาชิกแล้ว: ${n}${u?` (ID ${u})`:""} รอผู้จัดอนุมัติ`,regCancel:"ยกเลิกคำขอ",regTaken:"มีสมาชิกชื่อนี้แล้ว เลือกชื่อจากรายการแทน",regView:"ขอสิทธิ์ Contributor จากผู้จัดเพื่อสมัครสมาชิก",noAcct:"เข้าสู่ระบบ Claude เพื่อสมัครสมาชิก",hello:n=>`สวัสดี ${n}`,reqT:n=>`คำขอสมัครสมาชิก (${n})`,reqNew:"สร้างรายชื่อใหม่",reqLink:n=>`เชื่อมกับรายชื่อเดิม: ${n}`,approve:"อนุมัติ",reject:"ปฏิเสธ",linked:"เชื่อมบัญชีแล้ว",unlink:"ยกเลิกการเชื่อม",myT:n=>`ค่าใช้จ่ายของ ${n}`,myPick:"ดูค่าใช้จ่ายของคุณ: เลือกชื่อของคุณ",myOpt:"เลือกชื่อของคุณ",myBtn:"ยืนยัน",myChange:"ไม่ใช่คุณ? เปลี่ยนชื่อ",myNone:"ยังไม่มีการลงเล่น",myDue:a=>`ยังค้าง ${a}`,myPaid:"จ่ายครบแล้ว",shL:"ลูกแบดเกมนี้",shUnit:"ลูก",perCourt:(c,n)=>`สนาม ${c}: ${n} ลูก`,shGame:n=>`เกมนี้ ${n}`,shAdd:"+1 ลูก",shSub:"ลบลูกล่าสุด",billT:"ค่าใช้จ่าย",billSub:"ผู้เล่นแต่ละคนจ่ายค่าสนามตามจำนวนเกมที่เล่น บวกค่าลูกแบดที่หารเท่ากันกับคนที่อยู่ในสนามตอนใช้ลูกนั้น ทุกเกมใหม่เริ่มต้นสนามละ 1 ลูก ผู้จัดเลือกได้ว่าสมาชิกประเภทไหนยกเว้นค่าสนาม ส่วนแขกจ่ายค่าสนามเสมอ",mfL:"สมาชิกที่ลงทะเบียนไม่ต้องจ่ายค่าสนาม",freeTag:"สมาชิก",freeCourt:"ฟรี",feeL:"ค่าสนามต่อเกม (บาท)",spL:"ราคาลูกแบดต่อลูก (บาท)",kTotal:"ยอดที่ต้องเก็บ",kPaid:"เก็บแล้ว",kDue:"ยังค้าง",kShut:"ลูกที่ใช้",copyB:"คัดลอกสรุป",copied:"คัดลอกสรุปแล้ว",thName:"ผู้เล่น",thGames:"เกม",thCourt:"ค่าสนาม",thShut:"ค่าลูก",thTotal:"รวม",thPay:"การจ่าย",payB:a=>`รับเงิน ${a}`,paidL:"จ่ายแล้ว",undo:"ยกเลิก",owes:a=>`ค้าง ${a}`,noBill:"ยังไม่มีการลงเล่น",sumHead:d=>`สรุปค่าตีแบด ${d}`,sumLine:(n,g,a,st)=>`${n}: ${g} เกม = ${a}${st}`,sumPaid:" (จ่ายแล้ว)",sumTot:(a,b)=>`รวม ${a} · ยังค้าง ${b}`,tallyP:n=>`ลงสนามแล้ว <b>${n}</b> จาก 12 ที่`,vPlayer:"หน้าผู้เล่น",vAdmin:"หน้าแอดมิน",adminTag:"แอดมิน",autoOn:"จับคู่อัตโนมัติ: เปิด",autoOff:"จับคู่อัตโนมัติ: ปิด",offHint:"สนามนี้ปิดจับคู่อัตโนมัติ เพิ่มผู้เล่นเองได้",addP:"เพิ่ม",allowL:"ระดับ:",allowT:(l,on)=>`${l}: ${on?"ลงสนามนี้ได้":"ลงสนามนี้ไม่ได้"}`,dScore:n=>`คนแรกในคิวได้ลงสนามถัดไปเสมอ อีก 3 ที่ให้คนที่คะแนนสูงสุด คะแนน = นาทีที่รอ ลบ ${n} นาทีต่อระดับที่ห่างจากคนแรก สนามเริ่มทันทีเมื่อมีคนรอครบ 4 คน`,perLvl:"ห่าง 1 ระดับ เท่ากับรอ",score:n=>`คะแนน ${n}`,first:"คนถัดไป",sides:(a,b)=>`ฝั่งซ้าย ${a}  พบ  ฝั่งขวา ${b}`,dNear:"จับคู่ได้ทันทีกับระดับเดียวกันหรือต่างกัน 1 ระดับ ทุกคนในสนามเดียวกันจะมีระดับห่างกันไม่เกิน 1 ระดับ",after:"ผสมระดับเมื่อรอเกิน",min:n=>`${n} นาที`,dLevel:"เล่นกับระดับเดียวกันเท่านั้น สนามจะเปิดเมื่อมีคนระดับเดียวกันรอครบ 4 คน",bal:"เมื่อสนามครบ 4 คน ระบบจะจัดสองฝั่งให้ระดับรวมใกล้เคียงกันที่สุด",dTime:"มาก่อนได้ก่อน: 4 คนแรกในคิวได้ลงสนามที่ว่างถัดไป ไม่ว่าระดับไหน",dMix:n=>`จับระดับเดียวกันก่อน ถ้าใครรอเกิน ${n} นาที จะจับกับระดับที่สูงกว่าหรือต่ำกว่า 1 ระดับได้`,modeRO:"ผู้จัดเป็นคนตั้งค่านาทีต่อระดับ",inLine:n=>`ในคิว ${n} คน`,waited:n=>n<1?"เพิ่งมา":`${n} นาที`,longT:"รอนานพอที่จะจับกับระดับใกล้เคียงได้แล้ว",playsT:"จำนวนครั้งที่ลงเล่น",pSince:d=>`นับทุกครั้งที่ผู้เล่นได้ลงสนาม ตั้งแต่ ${d}`,pAll:"นับทุกครั้งที่ผู้เล่นได้ลงสนาม",noPlays:"ยังไม่มีการลงเล่น",games:n=>`${n} ครั้ง`,played:n=>`เล่นแล้ว ${n}`,most:"มากสุด",least:"น้อยสุด",reset:"ปิดยอดและเริ่มวันใหม่",resetC:"แตะอีกครั้งเพื่อปิดยอดวันนี้",ptot:(n,p)=>`ลงเล่นรวม <b>${n}</b> ครั้ง จากผู้เล่น <b>${p}</b> คน`,find:"หาเกม",court:"สนาม",open:"ว่าง",full:"เต็ม",left:n=>`ว่าง ${n} ที่`,name:"ชื่อของคุณ",remove:"ลบ",clear:"ล้างสนาม",confirm:"แตะอีกครั้งเพื่อล้าง",tally:(n,w)=>`ลงสนามแล้ว <b>${n}</b> จาก 12 ที่ · รอคิว <b>${w}</b> คน`,loading:"กำลังโหลดคิว…",slow:"ยังเชื่อมต่อคิวไม่ได้ ข้อมูลที่เห็นอาจไม่เป็นปัจจุบัน",readonly:"คุณดูคิวได้ แต่ไม่มีสิทธิ์ลงชื่อ",signedout:"เข้าสู่ระบบ Claude เพื่อดูและลงชื่อคิว",needName:"กรุณาใส่ชื่อก่อน",dup:"ชื่อนี้อยู่ในสนามหรือในคิวแล้ว",err:"บันทึกไม่สำเร็จ ลองอีกครั้ง",placed:(n,c)=>`${n} ได้ลงสนาม ${c}`,queued:n=>`${n} อยู่ในคิวแล้ว ระบบจะจัดลงสนามให้อัตโนมัติ`,waiting:"รอคิว",waitSub:"ผู้เล่นที่รอสนามตามระดับมือ เรียงตามลำดับที่มา ระบบจะจัดลงสนามให้อัตโนมัติ",noWait:"ไม่มีคนรอคิว",guest:"แขก",waitN:n=>`รอ ${n} คน`,need:n=>`ขาดอีก ${n} คนจะได้สนาม`,busy:"รอสนามว่าง",foot:"ทุกอย่างอัปเดตสดสำหรับทุกคนที่เปิดหน้านี้ ชื่อที่ไม่อยู่ในรายชื่อสมาชิกจะเล่นเป็นแขก และเมื่อจับตามระดับจะจับคู่กับแขกด้วยกัน",members:"สมาชิก",msub:"ระดับมือ: Rookie → Beginner → Novice → Standard → Practicer กด + เข้าคิว เพื่อส่งสมาชิกเข้าคิว ผู้จัดเพิ่มสมาชิกและเลื่อนระดับขึ้นหรือลงได้",search:"ค้นหาสมาชิก",mname:"ชื่อสมาชิก",add:"เพิ่มสมาชิก",up:"เลื่อนระดับขึ้น",down:"ลดระดับ",del:"ลบสมาชิก",all:"ทั้งหมด",none:"ยังไม่มีสมาชิกที่ลงทะเบียน",nomatch:"ไม่พบสมาชิก",exists:"มีสมาชิกชื่อนี้แล้ว",readM:"เฉพาะผู้จัดเท่านั้นที่เพิ่มสมาชิกหรือเปลี่ยนระดับได้"}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get("cq-lang")||((navigator.language||"").toLowerCase().startsWith("th")?"th":"en");
+if(!T[lang])lang="en";
+const LV=[["R","Rookie"],["BG","Beginner"],["N","Novice"],["S","Standard"],["P","Practicer"]];
+const COURTS=[1,2,3],SPOTS=[0,1,2,3];
+const S={},W={},M={};
+const armed={},armedM={},busyM={};
+const sess={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{if(v)sessionStorage.setItem(k,v);else sessionStorage.removeItem(k)}catch(e){}}};
+let ACCT=null;
+let role=null;
+const pageOf=h=>h==="#members"?"members":h==="#history"?"history":"main";
+let page=pageOf(location.hash);
+let disp=location.hash==="#display";
+let view="player",userKnown=false,fails=0,lockUntil=0,accKnown=false,regOpen=location.hash==="#register",resetFor="";
+const ACC={},ADM={},MOF={};
+let SETUP=null,MYMOF=null;
+const adminUI=()=>role==="admin"&&view==="admin"&&canEdit&&!!db;
+let db=null,me="",canEdit=false,canWrite=true,noteKey="loading",filt=-1,joining=false,pending=null;
+let gotS=false,gotW=false,matching=false,matchTimer=null;
+const MODES=["level","time","mix","near","score"],WAITS=[5,10,15,20,30];
+let CFG={mode:"score",wait:10,resetAt:0,requeue:false,courts:{},off:[],fee:0,sp:0,freeTypes:["old"]};
+const SH={},PD={},REST={},SESS={};
+const resting=p=>!!REST[pkey(p)];
+const activeWaits=w=>waitList(w).filter(x=>!resting(x));
+let myName="",MYREQ=null;
+const REQ={},CT={};
+const KEYS=["0","1","2","3","4","g"];
+const G={};
+let psort="most",armedR=false;
+const tab=Math.random().toString(36).slice(2);
+const t=(k,...a)=>{const v=T[lang][k];return typeof v==="function"?v(...a):v};
+
+function findMember(name,mid,members){
+  const mm=members||M;
+  if(mid&&mm[mid])return {id:mid,...mm[mid]};
+  const n=String(name).toLowerCase();
+  const e=Object.entries(mm).find(([,m])=>m.name.toLowerCase()===n);
+  return e?{id:e[0],...e[1]}:null;
+}
+const keyOf=(p,members)=>{const m=findMember(p.name,p.mid,members);return m?String(m.level):"g"};
+const badge=k=>k==="g"?`<span class="lv lg">${esc(t("guest"))}</span>`:`<span class="lv l${k}">${LV[k][1]}</span>`;
+const shortBadge=k=>k==="g"?"":`<span class="lv l${k}" title="${LV[k][1]}">${LV[k][0]}</span>`;
+const waitList=w=>Object.entries(w).map(([id,v])=>({id,...v})).sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));
+const courtKey=(c,slots,members)=>{
+  const occ=SPOTS.map(i=>slots[`c${c}-${i}`]).filter(Boolean);
+  if(!occ.length)return null;
+  const ks=[...new Set(occ.map(p=>keyOf(p,members)))];
+  return ks.length===1?ks[0]:"mixed";
+};
+
+/* Matching. "level": same level only; a court opens when 4 of one level wait.
+   "time": first come, first served, whatever the level.
+   "mix": same level first; after cfg.wait minutes in line a player may also
+   join the level one step above or below.
+   "near": like "mix" with no wait: within one level right away. Courts with free spots are topped
+   up first, then empty courts open for the group whose first member has
+   waited longest. */
+function plan(slots,waits,members,cfg,now){
+  const sl={...slots},moves=[];
+  const act=COURTS.filter(c=>!(cfg.off||[]).includes(String(c)));
+  let rest=waits.slice();
+  const long=w=>cfg.mode==="near"||now-w.at>=cfg.wait*60000;
+  const mixing=cfg.mode==="mix"||cfg.mode==="near";
+  const lvOf=p=>{const k=keyOf(p,members);return k==="g"?null:+k};
+  const allow=(c,w)=>{const a=cfg.courts&&cfg.courts[c];return !a||a.includes(keyOf(w,members))};
+  const pool=c=>rest.filter(w=>allow(c,w));
+  const fit=(w,ref)=>{const l=lvOf(w);const gap=l===null||ref===null?0:Math.abs(l-ref);return (now-w.at)/60000-gap*cfg.wait};
+  const ok=(a,b,adj)=>{
+    const ka=keyOf(a,members),kb=keyOf(b,members);
+    if(ka===kb)return true;
+    if(!adj||ka==="g"||kb==="g")return false;
+    return Math.abs(+ka-+kb)<=1;
+  };
+  const occ=c=>SPOTS.map(i=>sl[`c${c}-${i}`]).filter(Boolean);
+  const place=(w,c)=>{const i=SPOTS.find(i=>!sl[`c${c}-${i}`]);const sid=`c${c}-${i}`;sl[sid]=w;moves.push({w,sid,c,i});rest=rest.filter(x=>x!==w)};
+  if(cfg.mode==="score"){
+    for(const c of act){
+      while(occ(c).length&&occ(c).length<4&&pool(c).length){
+        const ls=occ(c).map(lvOf).filter(x=>x!==null);
+        const ref=ls.length?ls.reduce((a,b)=>a+b,0)/ls.length:null;
+        const pick=pool(c).sort((a,b)=>fit(b,ref)-fit(a,ref)||a.at-b.at)[0];
+        place(pick,c);
+      }
+    }
+    for(const c of act){
+      if(occ(c).length)continue;
+      const pl=pool(c);
+      if(pl.length<4)continue;
+      const head=pl[0],ref=lvOf(head);
+      const others=pl.slice(1).sort((a,b)=>fit(b,ref)-fit(a,ref)||a.at-b.at).slice(0,3);
+      [head,...others].forEach(w=>place(w,c));
+    }
+    return moves;
+  }
+  for(const c of act){
+    for(const w of rest.slice()){
+      if(!allow(c,w))continue;
+      const on=occ(c);
+      if(!on.length||on.length===4)break;
+      if(cfg.mode==="time"||on.every(p=>ok(w,p,mixing&&long(w))))place(w,c);
+    }
+  }
+  for(const c of act){
+    if(occ(c).length)continue;
+    let group=null;
+    if(cfg.mode==="time"){
+      const pl=pool(c);
+      if(pl.length>=4)group=pl.slice(0,4);
+    }else{
+      const groups={};
+      const pl=pool(c);
+      for(const w of pl)(groups[keyOf(w,members)]||=[]).push(w);
+      const cands=Object.values(groups).filter(g=>g.length>=4).map(g=>g.slice(0,4));
+      if(mixing){
+        const seed=pl.find(long);
+        if(seed){
+          const g=[seed];
+          for(const w of pl){if(g.length===4)break;if(w!==seed&&g.every(p=>ok(w,p,true)))g.push(w)}
+          if(g.length===4)cands.push(g.slice().sort((a,b)=>a.at-b.at));
+        }
+      }
+      cands.sort((a,b)=>a[0].at-b[0].at);
+      group=cands[0]||null;
+    }
+    if(!group)continue;
+    group.forEach(w=>place(w,c));
+  }
+  return moves;
+}
+
+function scheduleMatch(){
+  if(!db||!canWrite||!canEdit||!gotS||!gotW||matchTimer)return;
+  if(!plan(S,activeWaits(W),M,CFG,Date.now()).length)return;
+  matchTimer=setTimeout(()=>{matchTimer=null;runMatch()},300+Math.random()*1200);
+}
+
+/* Split 4 players into two sides (spots 1-2 vs 3-4) so the level totals are
+   as even as possible. Guests count as the average level on that court. */
+function balance(ps,members){
+  const lv=ps.map(p=>{const k=keyOf(p,members);return k==="g"?null:+k});
+  const known=lv.filter(x=>x!==null);
+  const avg=known.length?known.reduce((a,b)=>a+b,0)/known.length:0;
+  const v=lv.map(x=>x===null?avg:x);
+  const pairs=[[0,1,2,3],[0,2,1,3],[0,3,1,2]];
+  let best=pairs[0],bd=Infinity;
+  for(const o of pairs){const d=Math.abs(v[o[0]]+v[o[1]]-v[o[2]]-v[o[3]]);if(d<bd-1e-9){bd=d;best=o}}
+  return best.map(i=>ps[i]);
+}
+
+async function runMatch(){
+  if(matching||!db||!canEdit)return;
+  matching=true;
+  try{
+    const r=await db.doc("meta/lock").acquire({holder:tab,ttlMs:8000});
+    if(!r.acquired){setTimeout(scheduleMatch,2500+Math.random()*1500);return}
+    const [ss,ws]=await Promise.all([db.collection("slots").get(),db.collection("wait").get()]);
+    const slots={},waits={};
+    for(const d of ss.docs){const v=cleanSlot(d);if(v)slots[d.id]=v}
+    for(const d of ws.docs){const v=cleanWait(d);if(v)waits[d.id]=v}
+    const now0=Date.now();
+    const byCourt={},moves=plan(slots,activeWaits(waits),M,CFG,now0);
+    const final={...slots};
+    for(const m of moves){
+      final[m.sid]={name:m.w.name,mid:m.w.mid||"",by:m.w.by||""};
+      byCourt[m.c]=(byCourt[m.c]||[]).concat({name:m.w.name,mid:m.w.mid||""});
+    }
+    for(const c of Object.keys(byCourt).map(Number)){
+      const ids=SPOTS.map(i=>`c${c}-${i}`);
+      const ps=ids.map(id=>final[id]);
+      const order=ps.every(Boolean)?balance(ps,M):ps;
+      for(const [i,id] of ids.entries()){
+        const p=order[i];
+        if(!p)continue;
+        const was=slots[id];
+        if(was&&was.name===p.name&&was.mid===p.mid)continue;
+        await db.doc("slots/"+id).set({court:c,slot:i,name:p.name,mid:p.mid||"",by:p.by||"",at:Date.now()});
+      }
+      if(order.every(Boolean)){
+        const starts=ids.map(id=>slots[id]&&slots[id].at).filter(x=>typeof x==="number"&&x>0);
+        await ensureShuttle(c,order,Math.min(now0,...starts));
+      }
+    }
+    for(const m of moves)await db.doc("wait/"+m.w.id).delete();
+    for(const c of Object.keys(byCourt))await db.collection("games").add({court:+c,players:byCourt[c],at:Date.now()});
+  }catch(e){}
+  finally{matching=false}
+}
+
+function cleanSlot(d){
+  if(!/^c[1-3]-[0-3]$/.test(d.id))return null;
+  const v=d.data();
+  return v&&typeof v.name==="string"&&v.name?{name:v.name.slice(0,24),by:typeof v.by==="string"?v.by:"",mid:typeof v.mid==="string"?v.mid:"",at:typeof v.at==="number"?v.at:0}:null;
+}
+function cleanWait(d){
+  const v=d.data();
+  return v&&typeof v.name==="string"&&v.name?{name:v.name.slice(0,24),by:typeof v.by==="string"?v.by:"",mid:typeof v.mid==="string"?v.mid:"",at:typeof v.at==="number"?v.at:0}:null;
+}
+
+function setNote(k){noteKey=k;$("note").textContent=k?t(k):""}
+
+function renderView(){
+  role=ACCT?(ACCT.role==="admin"&&canEdit?"admin":"player"):null;
+  view=role||"player";
+  document.body.classList.toggle("adminv",adminUI());
+  document.body.classList.toggle("pg-members",adminUI()&&page==="members");
+  document.body.classList.toggle("pg-history",adminUI()&&page==="history");
+  document.body.classList.toggle("pg-main",adminUI()&&page==="main");
+  document.querySelectorAll("[data-pg]").forEach(a=>{if(a.dataset.pg===page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  const nreq=Object.keys(REQ).length;$("pgc").textContent=nreq?String(nreq):"";
+  document.body.classList.toggle("dispv",disp);
+  document.body.classList.toggle("gated",!role&&!disp);
+  $("gate").hidden=!!role||disp;
+  $("noadm").hidden=true;
+  $("logout").hidden=!role;
+  $("lorole").textContent=ACCT?ACCT.u+" ("+t(role==="admin"?"asA":"asP")+")":"";
+  if(!role)renderGate();
+}
+function renderGate(){
+  const boot=$("gboot"),reg=$("greg");
+  const needBoot=SETUP===false&&!me;
+  boot.hidden=!needBoot||regOpen;
+  $("glog").hidden=regOpen;
+  if(needBoot&&!boot.contains(document.activeElement))boot.innerHTML=`<h2>${esc(t("bootT"))}</h2><p class="msub">${esc(t("bootD"))}</p><form class="lform" id="bf"><label><span>${esc(t("uid"))}</span><input id="bu" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label><label><span>${esc(t("pw"))}</span><input id="bp" type="password" autocomplete="new-password" maxlength="64"></label><label><span>${esc(t("pw2"))}</span><input id="bp2" type="password" autocomplete="new-password" maxlength="64"></label><button>${esc(t("bootB"))}</button></form><p class="msg" id="bm2"></p>`;
+  reg.hidden=!regOpen;
+  if(!reg.hidden&&!(reg.contains(document.activeElement)&&document.activeElement.tagName!=="BUTTON"))reg.innerHTML=regBlock("g");
+  $("lb").disabled=!db;
+  const pn=$("pendNote");pn.hidden=true;
+}
+const UREX=/^[a-z0-9._-]{3,20}$/;
+const EMAIL_DOMAIN="players.pyh-badminton.app";
+const emailOf=u=>u.toLowerCase()+"@"+EMAIL_DOMAIN;
+const idOf=e=>String(e||"").split("@")[0];
+let AUTH=null,FS=null,wantRoute=false;
+function afterLogin(){
+  role=ACCT?(ACCT.role==="admin"&&canEdit?"admin":"player"):null;
+  try{history.replaceState(null,"",role==="admin"?(page==="members"?"#members":page==="history"?"#history":"#admin"):"#player")}catch(e){}
+  $("lp").value="";$("gm").textContent="";
+  render();scheduleMatch();
+}
+const authMsg=e=>{const c=e&&e.code||"";return c==="auth/email-already-in-use"?t("uidTaken"):c==="auth/weak-password"?t("shortPw"):c==="auth/too-many-requests"?t("locked",60):c==="auth/network-request-failed"?t("netErr"):(c.startsWith("auth/invalid")||c==="auth/wrong-password"||c==="auth/user-not-found")?t("badLogin"):t("err")};
+async function login(){
+  const gm=$("gm");
+  const u=$("lu").value.trim().toLowerCase(),pw=$("lp").value;
+  if(!u||!pw){gm.textContent=t("needLogin");return}
+  if(!UREX.test(u)){gm.textContent=t("badLogin");return}
+  $("lb").disabled=true;gm.textContent=t("checking");
+  try{
+    await AUTH.setPersistence($("lr").checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);
+    wantRoute=true;
+    await AUTH.signInWithEmailAndPassword(emailOf(u),pw);
+    $("lp").value="";
+  }catch(e){wantRoute=false;gm.textContent=authMsg(e);$("lp").value=""}
+  $("lb").disabled=false;
+}
+function logout(){regOpen=false;if(AUTH)AUTH.signOut();try{history.replaceState(null,"","#")}catch(e){}render()}
+async function bootAdmin(){
+  const u=$("bu").value.trim().toLowerCase(),p1=$("bp").value,p2=$("bp2").value,m=$("bm2");
+  if(!UREX.test(u)){m.textContent=t("badUid");return}
+  if(p1.length<6){m.textContent=t("shortPw");return}
+  if(p1!==p2){m.textContent=t("pwMismatch");return}
+  try{
+    wantRoute=true;
+    const cred=await AUTH.createUserWithEmailAndPassword(emailOf(u),p1);
+    const uid=cred.user.uid,b=FS.batch();
+    b.set(FS.doc("admins/"+uid),{u,at:Date.now()});
+    b.set(FS.doc("config/setup"),{by:uid,at:Date.now()});
+    await b.commit();
+    canEdit=true;ACCT={aid:uid,u,role:"admin"};startPrivate();afterLogin();
+  }catch(e){wantRoute=false;m.textContent=authMsg(e)}
+}
+async function setAdmin(uid,on,u){
+  if(!adminUI())return;
+  try{
+    if(on)await db.doc("admins/"+uid).set({u:u||"",at:Date.now()});
+    else{
+      if(uid===me||Object.keys(ADM).length<2){$("adm").textContent=t("lastAdm");return}
+      await db.doc("admins/"+uid).delete();
+    }
+  }catch(e){$("mm").textContent=t("err")}
+}
+async function unlinkMember(uid,mid){
+  if(!adminUI())return;
+  try{await db.doc("memberOf/"+uid).delete();if(M[mid])await db.doc("members/"+mid).update({uid:""})}catch(e){$("mm").textContent=t("err")}
+}
+function renderAdmins(){
+  if(!adminUI())return;
+  const list=Object.entries(ADM).sort((a,b)=>a[1].u.localeCompare(b[1].u));
+  $("adl").innerHTML=list.map(([uid,a])=>`<li><span class="who">${esc(a.u||uid.slice(0,8))}${uid===me?` <small>${esc(t("you"))}</small>`:""}</span>${uid===me||list.length<2?"":`<button type="button" class="rj" data-dadm="${uid}">${esc(t("rmAdm"))}</button>`}</li>`).join("");
+}
+function pwForm(){
+  return `<form class="cpw" data-cpw><b>${esc(t("cpwT"))}</b><input type="password" maxlength="64" autocomplete="new-password" placeholder="${esc(t("cpwNew"))}" aria-label="${esc(t("cpwNew"))}"><button>${esc(t("cpwBtn"))}</button><small class="cpwm" aria-live="polite"></small></form>`;
+}
+async function changePw(form){
+  const inp=form.querySelector("input"),m=form.querySelector(".cpwm");
+  const v=inp.value;
+  if(v.length<6){m.textContent=t("shortPw");return}
+  try{await AUTH.currentUser.updatePassword(v);inp.value="";m.textContent=t("cpwDone")}
+  catch(e){m.textContent=e&&e.code==="auth/requires-recent-login"?t("cpwRelogin"):authMsg(e)}
+}
+function renderDisplay(){
+  if(!disp)return;
+  $("dtitle").textContent=t("title");
+  $("dlang").textContent=lang==="th"?"EN":"ไทย";
+  let total=0;
+  $("dcourts").innerHTML=COURTS.map(c=>{
+    const ps=SPOTS.map(i=>S[`c${c}-${i}`]);
+    const n=ps.filter(Boolean).length;total+=n;
+    const k=courtKey(c,S);
+    let tag="";
+    if(k==="mixed"){const ls=ps.filter(Boolean).map(p=>keyOf(p)).filter(x=>x!=="g").map(Number);if(ls.length){const lo=Math.min(...ls),hi=Math.max(...ls);tag=`<span class="lv l${lo}">${LV[lo][0]}</span>–<span class="lv l${hi}">${LV[hi][0]}</span>`}}
+    else if(k)tag=badge(k);
+    const cell=(p,i)=>p?`<div class="dslot"><span class="dname">${esc(p.name)}</span>${shortBadge(keyOf(p))}</div>`:`<div class="dslot"><span class="dempty">${esc(t("open"))}</span></div>`;
+    const side=a=>a.map(i=>ps[i]).filter(Boolean).map(p=>{const kk=keyOf(p);return kk==="g"?t("guest"):LV[kk][0]}).join(" + ");
+    const off=CFG.off.includes(String(c));
+    return `<div class="dc${off?" off":""}"><div class="dch"><h2>${esc(t("court"))} ${c}</h2><span class="dst${n===4?" full":""}">${tag}${esc(n===4?t("full"):t("left",4-n))}</span></div><div class="dcourt"><div class="half">${cell(ps[0])}${cell(ps[1])}</div><div class="half">${cell(ps[2])}${cell(ps[3])}</div></div><div class="dsides">${n===4?esc(t("sides",side([0,1]),side([2,3]))):"&nbsp;"}</div></div>`;
+  }).join("");
+  $("dcount").innerHTML=t("tallyP",total);
+}
+function tickClock(){
+  if(!disp)return;
+  $("dclock").textContent=new Date().toLocaleTimeString(lang==="th"?"th-TH":"en-GB",{hour:"2-digit",minute:"2-digit"});
+}
+function render(){
+  renderView();
+  renderDisplay();
+  let total=0;
+  for(const c of COURTS){
+    let n=0,mine=false;
+    const cells=SPOTS.map(i=>{
+      const id=`c${c}-${i}`,v=S[id];
+      if(!v)return `<div class="slot"><span class="open">${i+1} · ${esc(t("open"))}</span></div>`;
+      n++;
+      const own=me&&v.by===me;
+      if(own)mine=true;
+      const rm=adminUI()?`<button type="button" class="rm" data-id="${id}" aria-label="${esc(t("remove")+" "+v.name)}">×</button>`:"";
+      return `<div class="slot"><span class="p"><b>${i+1}</b><span class="nm">${esc(v.name)}${shortBadge(keyOf(v))}</span>${rm}</span></div>`;
+    });
+    $("ct"+c).innerHTML=`<div class="half">${cells[0]}${cells[1]}</div><div class="half">${cells[2]}${cells[3]}</div>`;
+    const side=a=>a.map(i=>S[`c${c}-${i}`]).filter(Boolean).map(p=>{const k=keyOf(p);return k==="g"?t("guest"):LV[k][0]}).join(" + ");
+    $("sd"+c).textContent=n===4?t("sides",side([0,1]),side([2,3])):"";
+    const isOff=CFG.off.includes(String(c));
+    $("ct"+c).classList.toggle("off",isOff);
+    $("mt"+c).innerHTML=!adminUI()?"":(adminUI()?`<button type="button" class="sw" data-tog="${c}" aria-pressed="${!isOff}"><i></i>${esc(isOff?t("autoOff"):t("autoOn"))}</button>`:(isOff?`<span class="offtag">${esc(t("autoOff"))}</span>`:""))+(isOff&&canWrite&&db?`<span>${esc(t("offHint"))}</span>`:"");
+    const mf=document.querySelector(`.mf[data-c="${c}"]`);
+    mf.hidden=!(isOff&&adminUI()&&n<4);
+    const al=CFG.courts[c]||KEYS;
+    const lab=k=>k==="g"?t("guest"):LV[k][1];
+    const chip=k=>k==="g"?`<span class="lv lg">${esc(t("guest"))}</span>`:`<span class="lv l${k}">${LV[k][0]}</span>`;
+    $("aw"+c).innerHTML=adminUI()
+      ?`<span>${esc(t("allowL"))}</span>`+KEYS.map(k=>`<button type="button" data-ak="${k}" data-ac="${c}" aria-pressed="${al.includes(k)}" title="${esc(t("allowT",lab(k),al.includes(k)))}" aria-label="${esc(t("allowT",lab(k),al.includes(k)))}">${chip(k)}</button>`).join("")
+      :"";
+    const k=courtKey(c,S);
+    const st=$("st"+c);
+    let tag="";
+    if(k==="mixed"){
+      const ls=SPOTS.map(i=>S[`c${c}-${i}`]).filter(Boolean).map(p=>keyOf(p)).filter(x=>x!=="g").map(Number);
+      if(ls.length){const lo=Math.min(...ls),hi=Math.max(...ls);tag=`<span class="lv l${lo}">${LV[lo][0]}</span>–<span class="lv l${hi}">${LV[hi][0]}</span>`}
+    }else if(k)tag=badge(k);
+    st.innerHTML=tag+esc(n===4?t("full"):t("left",4-n));
+    st.className="st"+(n===4?" full":"");
+    const x=$("x"+c);
+    x.hidden=!(n>0&&adminUI());
+    x.textContent=armed[c]?t("confirm"):t("clear");
+    x.classList.toggle("arm",!!armed[c]);
+    total+=n;
+  }
+  const wl=waitList(W);
+  $("tally").innerHTML=adminUI()?t("tally",total,wl.length):t("tallyP",total);
+  renderWait(wl);
+  renderMode();
+  renderMine();
+  renderHistory();
+  renderAdmins();
+  renderReqs();
+  renderShuttles();
+  renderBills();
+  renderPlays();
+  renderMembers();
+  if(pending){
+    const n=pending.toLowerCase();
+    const sid=Object.keys(S).find(id=>S[id].name.toLowerCase()===n);
+    if(sid){$("am").textContent=t("placed",S[sid].name,sid[1]);pending=null}
+    else if(wl.some(w=>w.name.toLowerCase()===n))$("am").textContent=t("queued",pending);
+  }
+}
+
+function renderWait(all){
+  if(!all.length){$("wg").innerHTML=`<p class="empty">${esc(t("noWait"))}</p>`;return}
+  const wl=all.filter(w=>!resting(w)),rs=all.filter(w=>resting(w));
+  const now=Date.now(),pc=playCounts();
+  const item=(w,pos)=>{
+    const pn=(pc[pkey(w)]||{n:0}).n;
+    const can=canWrite&&db&&((me&&w.by===me)||adminUI());
+    const mins=Math.max(0,Math.floor((now-w.at)/60000));
+    const long=CFG.mode==="mix"&&now-w.at>=CFG.wait*60000;
+    const lvl=CFG.mode==="time"||CFG.mode==="near"||CFG.mode==="score"?shortBadge(keyOf(w)):"";
+    let sc="";
+    if(CFG.mode==="score"){
+      if(pos===1)sc=` · ${esc(t("first"))}`;
+      else{const hk=keyOf(wl[0]),k=keyOf(w);const gap=hk==="g"||k==="g"?0:Math.abs(+hk-+k);sc=` · ${esc(t("score",Math.round((now-w.at)/60000-gap*CFG.wait)))}`}
+    }
+    const rst=resting(w);
+    const rb=adminUI()?`<button type="button" class="rb" data-rest="${esc(pkey(w))}" data-on="${rst?0:1}">${esc(rst?t("resumeB"):t("restB"))}</button>`:"";
+    return `<li class="${can?"":"solo"}${long?" long":""}${rst?" rest":""}"${long?` title="${esc(t("longT"))}"`:""}>${pos?`<i>${pos}.</i>`:""}${esc(w.name)}${lvl}<small>${rst?esc(t("restS")):`${esc(t("waited",mins))} · ${esc(t("played",pn))}${sc}`}</small>${rb}${can?`<button type="button" class="rm" data-w="${w.id}" aria-label="${esc(t("remove")+" "+w.name)}">×</button>`:""}</li>`;
+  };
+  const block=(head,list,numbered)=>{
+    const n=list.length,note=n<4?t("need",4-n):t("busy");
+    const bar=SPOTS.map(i=>`<span class="${i<Math.min(n,4)?"on":""}"></span>`).join("");
+    return `<div class="grp"><div class="gh">${head}<small>${esc(note)}</small></div><div class="bar">${bar}</div><ul class="wl">${list.map((w,i)=>item(w,numbered?i+1:0)).join("")}</ul></div>`;
+  };
+  const restBlock=rs.length?`<div class="grp rgrp"><div class="gh"><span>${esc(t("restG",rs.length))}</span><small>${esc(t("restGD"))}</small></div><ul class="wl">${rs.map(w=>item(w,0)).join("")}</ul></div>`:"";
+  if(CFG.mode==="time"||CFG.mode==="near"||CFG.mode==="score"){$("wg").innerHTML=(wl.length?block(`<span>${esc(t("inLine",wl.length))}</span>`,wl,true):"")+restBlock;return}
+  const groups={};
+  for(const w of wl)(groups[keyOf(w)]||=[]).push(w);
+  $("wg").innerHTML=["4","3","2","1","0","g"].filter(k=>groups[k]).map(k=>block(`${badge(k)}<span>${esc(t("waitN",groups[k].length))}</span>`,groups[k],false)).join("")+restBlock;
+}
+
+const pkey=p=>{const m=findMember(p.name,p.mid);return m?m.id:"g:"+String(p.name).toLowerCase()};
+function playCounts(){
+  const c={};
+  for(const id of Object.keys(M))c[id]={name:M[id].name,k:String(M[id].level),n:0};
+  for(const g of Object.values(G)){
+    if(g.at<CFG.resetAt)continue;
+    for(const p of g.players){
+      const key=pkey(p);
+      if(!c[key])c[key]={name:p.name,k:"g",n:0};
+      c[key].n++;
+    }
+  }
+  return c;
+}
+function renderPlays(){
+  const c=playCounts();
+  const rows=Object.values(c).sort((a,b)=>psort==="most"?b.n-a.n||a.name.localeCompare(b.name):a.n-b.n||a.name.localeCompare(b.name));
+  const total=rows.reduce((s,r)=>s+r.n,0),players=rows.filter(r=>r.n>0).length;
+  const max=Math.max(1,...rows.map(r=>r.n));
+  const loc=lang==="th"?"th-TH":"en-GB";
+  $("psub").textContent=CFG.resetAt?t("pSince",new Date(CFG.resetAt).toLocaleString(loc,{dateStyle:"medium",timeStyle:"short"})):t("pAll");
+  $("ptot").innerHTML=total?t("ptot",total,players):esc(t("noPlays"));
+  $("pl").innerHTML=rows.map(r=>`<li class="${r.n?"":"zero"}"><span class="pn">${esc(r.name)}${shortBadge(r.k)}</span><span class="tr"><span class="fl" style="width:${(r.n/max*100).toFixed(1)}%"></span></span><span class="c">${esc(t("games",r.n))}</span></li>`).join("");
+  document.querySelectorAll("[data-s]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===psort)));
+  const r=$("prst");
+  r.hidden=!(adminUI()&&total);
+  r.textContent=armedR?t("resetC"):t("reset");
+  r.classList.toggle("arm",armedR);
+}
+function sessionRows(){
+  return bills().map(r=>({key:r.key,name:r.name,mid:M[r.key]?r.key:"",games:r.games,court:Math.round(r.court*100)/100,shut:Math.round(r.shut*100)/100,total:Math.round(r.total*100)/100,paid:Math.round(Math.min(r.paid,r.total)*100)/100})).filter(r=>r.games>0||r.total>0);
+}
+async function archiveSession(){
+  const rows=sessionRows();
+  if(!rows.length)return;
+  await db.collection("sessions").add({at:Date.now(),since:CFG.resetAt||0,rows});
+}
+function yearRows(y){
+  const agg={};
+  const add=(rows,at)=>{
+    for(const r of rows){
+      const a=agg[r.key]||(agg[r.key]={key:r.key,name:r.name,days:0,dates:new Set(),games:0,court:0,shut:0,total:0,paid:0,months:Array(12).fill(0)});
+      a.name=M[r.key]?M[r.key].name:r.name;
+      if(r.games>0){a.dates.add(new Date(at).toDateString());a.days=a.dates.size}
+      a.games+=r.games;a.court+=r.court;a.shut+=r.shut;a.total+=r.total;a.paid+=r.paid;
+      a.months[new Date(at).getMonth()]+=r.games;
+    }
+  };
+  for(const x of Object.values(SESS))if(new Date(x.at).getFullYear()===y)add(x.rows,x.at);
+  if(new Date().getFullYear()===y)add(sessionRows(),Date.now());
+  return Object.values(agg);
+}
+function yearsAvail(){
+  const ys=new Set([new Date().getFullYear()]);
+  for(const x of Object.values(SESS))ys.add(new Date(x.at).getFullYear());
+  return [...ys].sort((a,b)=>b-a);
+}
+const yLabel=y=>lang==="th"?`พ.ศ. ${y+543}`:String(y);
+let histYear=new Date().getFullYear();
+function renderHistory(){
+  if(!(adminUI()&&page==="history"))return;
+  const sel=$("hy");
+  const ys=yearsAvail();
+  if(!ys.includes(histYear))histYear=ys[0];
+  if(document.activeElement!==sel){sel.innerHTML=ys.map(y=>`<option value="${y}" ${y===histYear?"selected":""}>${esc(yLabel(y))}</option>`).join("")}
+  const q=$("hq").value.trim().toLowerCase();
+  const rows=yearRows(histYear);
+  const shown=rows.filter(r=>!q||r.name.toLowerCase().includes(q)).sort((a,b)=>b.games-a.games||a.name.localeCompare(b.name));
+  const days=new Set(Object.values(SESS).filter(x=>new Date(x.at).getFullYear()===histYear).map(x=>new Date(x.at).toDateString()));
+  if(histYear===new Date().getFullYear()&&sessionRows().length)days.add(new Date().toDateString());
+  const sum=k=>rows.reduce((s,r)=>s+r[k],0);
+  $("hk").innerHTML=[["hkDays",String(days.size)],["hkPlayers",String(rows.filter(r=>r.games>0).length)],["hkGames",String(sum("games"))],["kTotal",money(sum("total"))],["kPaid",money(sum("paid"))]].map(([k,v])=>`<div class="kpi"><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`).join("");
+  const mon=Array(12).fill(0);for(const r of rows)r.months.forEach((g,i)=>mon[i]+=g);
+  const mx=Math.max(1,...mon);
+  const mn=i=>new Date(2000,i,1).toLocaleString(lang==="th"?"th-TH":"en-GB",{month:"short"});
+  $("hm").innerHTML=mon.map((g,i)=>`<div><b>${g||""}</b><span class="col"><span style="height:${(g/mx*100).toFixed(1)}%"></span></span><span>${esc(mn(i))}</span></div>`).join("");
+  const L=k=>esc(t(k));
+  renderYearReset();
+  renderDays();
+  $("hb").innerHTML=shown.length?shown.map(r=>{const m=M[r.key];return `<tr><td data-l="${L("thName")}"><span class="who">${esc(r.name)}${m?shortBadge(String(m.level)):""}</span></td><td class="n" data-l="${L("thDays")}">${r.days}</td><td class="n" data-l="${L("thGames")}">${r.games}</td><td class="n" data-l="${L("thCourt")}">${esc(money(r.court))}</td><td class="n" data-l="${L("thShut")}">${esc(money(r.shut))}</td><td class="n" data-l="${L("thTotal")}"><b>${esc(money(r.total))}</b></td><td class="n" data-l="${L("thPaidAmt")}">${esc(money(r.paid))}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty">${esc(t("noHist"))}</td></tr>`;
+}
+const armedD={};
+function renderDays(){
+  const loc=lang==="th"?"th-TH":"en-GB";
+  const list=Object.entries(SESS).filter(([,x])=>new Date(x.at).getFullYear()===histYear).sort((a,b)=>b[1].at-a[1].at);
+  $("hdl").innerHTML=list.length?list.map(([id,x])=>{
+    const g=x.rows.reduce((s,r)=>s+r.games,0),tot=x.rows.reduce((s,r)=>s+r.total,0),pl=x.rows.filter(r=>r.games>0).length;
+    const d=new Date(x.at).toLocaleString(loc,{weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    return `<li><span class="dd">${esc(d)}</span><span class="ds">${esc(t("dayStat",pl,g))}</span><span class="dt">${esc(money(tot))}</span><button type="button" class="${armedD[id]?"arm":""}" data-dday="${id}">${esc(armedD[id]?t("delConfirm"):t("delDay"))}</button></li>`;
+  }).join(""):`<li class="empty">${esc(t("noDays"))}</li>`;
+}
+async function deleteDay(id){
+  const x=SESS[id];if(!x)return;
+  const d=new Date(x.at).toLocaleDateString(lang==="th"?"th-TH":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+  try{await db.doc("sessions/"+id).delete();$("hdm").textContent=t("dayDeleted",d)}catch(e){$("hdm").textContent=t("err")}
+}
+function renderYearReset(){
+  const n=Object.values(SESS).filter(x=>new Date(x.at).getFullYear()===histYear).length;
+  const lab=yLabel(histYear),code=lang==="th"?String(histYear+543):String(histYear);
+  $("yrT").textContent=t("yrT",lab);
+  $("yrD").textContent=t("yrD",lab,n,code);
+  $("yri").placeholder=code;
+  const v=$("yri").value.trim();
+  $("yrb").disabled=!(n&&(v===String(histYear)||v===String(histYear+543)));
+  $("yrb").textContent=t("yrB",lab);
+}
+async function resetYear(){
+  const y=histYear,v=$("yri").value.trim();
+  if(!(v===String(y)||v===String(y+543)))return;
+  const ids=Object.entries(SESS).filter(([,x])=>new Date(x.at).getFullYear()===y).map(([id])=>id);
+  $("yrb").disabled=true;
+  let done=0;
+  try{for(const id of ids){await db.doc("sessions/"+id).delete();done++}
+    $("yri").value="";$("yrm").textContent=t("yrDone",yLabel(y),done);
+  }catch(e){$("yrm").textContent=t("err")}
+  renderHistory();
+}
+function histTSV(){
+  const rows=yearRows(histYear).sort((a,b)=>b.games-a.games||a.name.localeCompare(b.name));
+  const h=[t("thName"),t("thDays"),t("thGames"),t("thCourt"),t("thShut"),t("thTotal"),t("thPaidAmt")].join("\t");
+  return [yLabel(histYear),h,...rows.map(r=>[r.name,r.days,r.games,r.court,r.shut,r.total,r.paid].join("\t"))].join("\n");
+}
+async function resetCounts(){
+  armedR=false;
+  try{await archiveSession()}catch(e){$("bm").textContent=t("err");return}
+  const at=Date.now();
+  await saveCfg({...CFG,resetAt:at});
+  for(const [id,g] of Object.entries(G)){if(g.at<at){try{await db.doc("games/"+id).delete()}catch(e){break}}}
+  for(const [id,x] of Object.entries(SH)){if(x.at<at){try{await db.doc("shuttles/"+id).delete()}catch(e){break}}}
+  for(const [id,x] of Object.entries(PD)){if(x.at<at){try{await db.doc("paid/"+id).delete()}catch(e){break}}}
+}
+
+const money=n=>"฿"+(Math.round(n*100)/100).toLocaleString(lang==="th"?"th-TH":"en-US",{maximumFractionDigits:2});
+const hid=k=>{let h=2166136261;for(const ch of k){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return "p"+h.toString(16)};
+const TYPES=["new","old"];
+const tyLabel=x=>t(x==="new"?"tNew":"tOld");
+const feeFree=k=>!!(M[k]&&CFG.freeTypes.includes(M[k].type||"old"));
+function bills(){
+  const pc=playCounts(),b={};
+  for(const [k,v] of Object.entries(pc)){const fr=feeFree(k);b[k]={name:v.name,k:v.k,games:v.n,court:fr?0:v.n*CFG.fee,shut:0,free:fr}}
+  for(const x of Object.values(SH)){
+    if(x.at<CFG.resetAt||!x.players.length)continue;
+    const share=CFG.sp/x.players.length;
+    for(const p of x.players){const k=pkey(p);(b[k]||=(b[k]={name:p.name,k:"g",games:0,court:0,shut:0})).shut+=share}
+  }
+  for(const [k,v] of Object.entries(b)){
+    v.total=v.court+v.shut;
+    const pd=Object.values(PD).find(x=>x.key===k&&x.at>=CFG.resetAt);
+    v.paid=pd?pd.amount:0;v.key=k;
+  }
+  return Object.values(b).filter(v=>v.games>0||v.shut>0);
+}
+function shutsOn(c){return Object.values(SH).filter(x=>x.court===c&&x.at>=CFG.resetAt)}
+const myMember=()=>{const mid=MYMOF&&MYMOF.mid;if(!mid||!M[mid])return null;return {id:mid,...M[mid]}};
+function renderMine(){
+  const sec=$("mine");
+  sec.hidden=!db;
+  if(!db)return;
+  const mm=myMember();
+  if(!mm){
+    if($("mine").contains(document.activeElement)&&document.activeElement.tagName!=="BUTTON")return;
+    $("mb").innerHTML=`<h2>${esc(t("hello",ACCT?ACCT.u:""))}</h2>`+(MYREQ?`<div class="mst"><span class="pill due">${esc(t("regWait",MYREQ.name,MYREQ.user||""))}</span><button type="button" class="lnk" data-rcancel>${esc(t("regCancel"))}</button></div>`:canEdit?"":`<p class="msub">${esc(t("noMemberLink"))}</p>`+regBlock("r"))+pwForm();
+    return;
+  }
+  const b=bills().find(x=>x.key===mm.id)||{games:0,court:0,shut:0,total:0,paid:0};
+  const full=b.total>0&&b.paid>=b.total-0.005;
+  const st=b.total<=0?`<span class="msub">${esc(t("myNone"))}</span>`:full?`<span class="pill ok">✓ ${esc(t("myPaid"))}</span>`:`<span class="pill due">${esc(t("myDue",money(b.total-b.paid)))}</span>`;
+  $("mb").innerHTML=`<h2>${esc(t("hello",mm.name))} <span class="lv l${mm.level}">${LV[mm.level][1]}</span> <span class="free">${esc(tyLabel(mm.type))}</span></h2><div class="mrow"><div><span>${esc(t("thGames"))}</span><b>${b.games}</b></div><div><span>${esc(t("thCourt"))}</span><b>${feeFree(mm.id)?esc(t("freeCourt")):esc(money(b.court))}</b></div><div><span>${esc(t("thShut"))}</span><b>${esc(money(b.shut))}</b></div><div class="tot"><span>${esc(t("thTotal"))}</span><b>${esc(money(b.total))}</b></div></div><div class="mst">${st}</div>${yearLine(mm)}${restRow(mm)}${pwForm()}`;
+}
+function yearLine(mm){
+  const y=new Date().getFullYear();
+  const r=yearRows(y).find(x=>x.key===mm.id);
+  return `<p class="msub">${esc(t("myYear",yLabel(y),r?r.days:0,r?r.games:0,money(r?r.total:0)))}</p>`;
+}
+function restRow(mm){
+  const on=!!REST[mm.id];
+  return `<div class="restbox${on?" on":""}"><div><b>${esc(on?t("restOnT"):t("restOffT"))}</b><p class="msub">${esc(on?t("restOnD"):t("restOffD"))}</p></div><button type="button" class="restbtn" data-myrest="${on?0:1}">${esc(on?t("resumeB"):t("restB"))}</button></div>`;
+}
+const regDraft={name:"",user:"",line:"",phone:"",lv:""};
+function regBlock(p){
+  const signed=!!me;
+  const head=signed?"":`<button type="button" class="lnk" data-back>← ${esc(t("backLogin"))}</button><div><h2>${esc(t("regT"))}</h2><p class="msub">${esc(t("regSub"))}</p></div>`;
+  if(!db)return head;
+  if(MYREQ)return head+`<div class="mst"><span class="pill due">${esc(t("regWait",MYREQ.name,MYREQ.user||""))}</span><button type="button" class="lnk" data-rcancel>${esc(t("regCancel"))}</button></div>`;
+  return head+`<form class="regf" data-reg="${p}">
+    <label><span>${esc(t("regName"))} *</span><input id="${p}name" maxlength="24" autocomplete="nickname" value="${esc(regDraft.name)}"></label>
+    ${signed?"":`<label><span>${esc(t("uid"))} *</span><input id="${p}user" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${esc(t("uidHint"))}" value="${esc(regDraft.user)}"></label>
+    <label><span>${esc(t("pw"))} *</span><input id="${p}pw" type="password" maxlength="64" autocomplete="new-password" placeholder="${esc(t("pwHint"))}"></label>
+    <label><span>${esc(t("pw2"))} *</span><input id="${p}pw2" type="password" maxlength="64" autocomplete="new-password"></label>`}
+    <label><span>${esc(t("regPhone"))}</span><input id="${p}phone" type="tel" maxlength="20" autocomplete="tel" inputmode="tel" value="${esc(regDraft.phone)}"></label>
+    <label><span>${esc(t("regLine"))}</span><input id="${p}line" maxlength="40" autocomplete="off" value="${esc(regDraft.line)}"></label>
+    <label><span>${esc(t("regLv"))}</span><select id="${p}lv"><option value="">${esc(t("regLvNo"))}</option>${LV.map((l,i)=>`<option value="${i}" ${String(i)===regDraft.lv?"selected":""}>${l[1]}</option>`).join("")}</select></label>
+    <button>${esc(signed?t("regSend"):t("regBtn"))}</button>
+  </form><p class="msg" id="${p}msg"></p>`;
+}
+async function register(p){
+  const name=$(p+"name").value.trim().replace(/\s+/g," ").slice(0,24);
+  const line=$(p+"line").value.trim().slice(0,40);
+  const phone=$(p+"phone").value.replace(/[^0-9+\- ]/g,"").trim().slice(0,20);
+  const lv=$(p+"lv").value,msg=$(p+"msg");
+  const signed=!!me;
+  const user=signed?(ACCT?ACCT.u:""):$(p+"user").value.trim().toLowerCase();
+  Object.assign(regDraft,{name,user,line,phone,lv});
+  if(!name){msg.textContent=t("needName");return}
+  if(!signed){
+    const pw=$(p+"pw").value,pw2=$(p+"pw2").value;
+    if(!UREX.test(user)){msg.textContent=t("badUid");return}
+    if(pw.length<6){msg.textContent=t("shortPw");return}
+    if(pw!==pw2){msg.textContent=t("pwMismatch");return}
+    try{await AUTH.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await AUTH.createUserWithEmailAndPassword(emailOf(user),pw)}
+    catch(e){msg.textContent=authMsg(e);return}
+  }
+  try{await FS.doc("requests/"+AUTH.currentUser.uid).set({name,user,line,phone,self:lv===""?-1:+lv,at:Date.now()})}
+  catch(e){const m=$(p+"msg");if(m)m.textContent=t("err")}
+}
+const reqPick={},reqType={};
+function renderReqs(){
+  const sec=$("reqs");
+  const list=Object.entries(REQ).sort((a,b)=>a[1].at-b[1].at);
+  sec.hidden=!(adminUI()&&list.length);
+  if(sec.hidden)return;
+  $("rqh").textContent=t("reqT",list.length);
+  $("rql").innerHTML=list.map(([id,r])=>{
+    const free=Object.entries(M).filter(([,m])=>!m.uid).sort((a,b)=>a[1].name.localeCompare(b[1].name));
+    if(!(id in reqPick)){const same=free.find(([,m])=>m.name.toLowerCase()===r.name.toLowerCase());reqPick[id]=r.mid&&M[r.mid]?r.mid:same?same[0]:""}
+    const pick=reqPick[id]&&M[reqPick[id]]?reqPick[id]:"";
+    const ex=pick?M[pick]:null;
+    const lvl=ex?ex.level:(r.self>=0?r.self:0);
+    if(!(id in reqType))reqType[id]=ex?ex.type:"new";
+    const tySel=`<select data-rty="${esc(id)}" aria-label="${esc(t("regType"))}">${TYPES.map(x=>`<option value="${x}" ${x===reqType[id]?"selected":""}>${esc(tyLabel(x))}</option>`).join("")}</select>`;
+    const typeSel=`<select data-rt="${esc(id)}" aria-label="${esc(t("recL"))}"><option value="">${esc(t("reqNew"))}</option>${free.map(([mid,m])=>`<option value="${mid}" ${mid===pick?"selected":""}>${esc(t("reqLink",m.name))}</option>`).join("")}</select>`;
+    return `<li><span class="who">${esc(r.name)}${r.user?`<small>${esc(t("uid"))}: ${esc(r.user)}</small>`:""}${r.phone?`<small>${esc(t("tel"))}: ${esc(r.phone)}</small>`:""}${r.line?`<small>LINE: ${esc(r.line)}</small>`:""}${!ex&&r.self>=0?`<small>${esc(t("selfLv",LV[r.self][1]))}</small>`:""}</span>${typeSel}${tySel}${ex?"":`<select data-rl="${esc(id)}" aria-label="Level">${LV.map((l,i)=>`<option value="${i}" ${i===lvl?"selected":""}>${l[1]}</option>`).join("")}</select>`}<button type="button" class="qb" data-ok="${esc(id)}">${esc(t("approve"))}</button><button type="button" class="rj" data-no="${esc(id)}">${esc(t("reject"))}</button></li>`;
+  }).join("");
+}
+async function approve(id){
+  const r=REQ[id];
+  if(!r)return;
+  try{
+    let mid=reqPick[id]&&M[reqPick[id]]?reqPick[id]:"";
+    if(mid){
+      for(const [oid,m] of Object.entries(M))if(m.uid===id&&oid!==mid)await db.doc("members/"+oid).update({uid:""});
+      await db.doc("members/"+mid).update({uid:id,type:reqType[id]==="new"?"new":"old"});
+    }else{
+      if(findMember(r.name)){$("rqm").textContent=t("exists");return}
+      const sel=document.querySelector(`[data-rl="${CSS.escape(id)}"]`);
+      const ref=await db.collection("members").add({name:r.name,level:sel?+sel.value:0,uid:id,type:reqType[id]==="old"?"old":"new",at:Date.now()});
+      mid=ref.id;
+    }
+    if(r.line||r.phone)await db.doc("contacts/"+mid).set({line:r.line||"",phone:r.phone||""});
+    await db.doc("memberOf/"+id).set({mid,u:r.user||""});
+    await db.doc("requests/"+id).delete();
+  }catch(e){$("rqm").textContent=t("err")}
+}
+
+async function setRest(key,on,name){
+  try{
+    if(on)await db.doc("rest/"+hid(key)).set({key,name:name||"",at:Date.now()});
+    else{
+      await db.doc("rest/"+hid(key)).delete();
+      const now=Date.now();let i=0;
+      for(const [id,w] of Object.entries(W))if(pkey(w)===key)await db.doc("wait/"+id).update({at:now+i++});
+    }
+    scheduleMatch();
+  }catch(e){}
+}
+
+function renderShuttles(){
+  for(const c of COURTS){
+    const all=shutsOn(c);
+    const on=SPOTS.map(i=>S[`c${c}-${i}`]).filter(Boolean);
+    const start=on.length?Math.min(...on.map(p=>p.at||0)):Infinity;
+    const cur=all.filter(x=>x.at>=start).length;
+    $("sh"+c).innerHTML=adminUI()?`<span>${esc(t("shL"))}</span><b>${cur}</b><small>${esc(t("shUnit"))}</small><button type="button" data-shm="${c}" ${cur?"":"disabled"} title="${esc(t("shSub"))}" aria-label="${esc(t("shSub"))}">−</button><button type="button" class="plus" data-shp="${c}" ${on.length?"":"disabled"}>${esc(t("shAdd"))}</button>`:"";
+  }
+}
+function renderBills(){
+  if(!adminUI())return;
+  const rows=bills().sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name));
+  const tot=rows.reduce((s,r)=>s+r.total,0),paid=rows.reduce((s,r)=>s+Math.min(r.paid,r.total),0);
+  const nsh=Object.values(SH).filter(x=>x.at>=CFG.resetAt).length;
+  $("bk").innerHTML=[["kTotal",money(tot),""],["kPaid",money(paid),""],["kDue",money(Math.max(0,tot-paid)),"due"],["kShut",String(nsh),""]].map(([k,v,c])=>`<div class="kpi ${c}"><span>${esc(t(k))}</span><b>${esc(v)}</b></div>`).join("");
+  $("bpc").textContent=COURTS.map(c=>t("perCourt",c,shutsOn(c).length)).join(" · ");
+  const f=$("bfee"),p=$("bsp");
+  if(document.activeElement!==f)f.value=String(CFG.fee);
+  if(document.activeElement!==p)p.value=String(CFG.sp);
+  $("bfo").checked=CFG.freeTypes.includes("old");
+  $("bfn").checked=CFG.freeTypes.includes("new");
+  $("bb").innerHTML=rows.length?rows.map(r=>{
+    const full=r.paid>=r.total-0.005&&r.total>0;
+    const pay=full?`<span class="paid">✓ ${esc(t("paidL"))}<button type="button" data-unpay="${esc(r.key)}">${esc(t("undo"))}</button></span>`
+      :`${r.paid>0?`<small>${esc(t("owes",money(r.total-r.paid)))}</small> `:""}<button type="button" class="pay" data-pay="${esc(r.key)}">${esc(t("payB",money(r.total)))}</button>`;
+    const L=k=>esc(t(k));
+    return `<tr><td data-l="${L("thName")}"><span class="who">${esc(r.name)}${shortBadge(r.k)}</span></td><td class="n" data-l="${L("thGames")}">${r.games}</td><td class="n" data-l="${L("thCourt")}">${r.free?`<small class="free">${esc(tyLabel(M[r.key]&&M[r.key].type))}</small> `:""}${esc(money(r.court))}</td><td class="n" data-l="${L("thShut")}">${esc(money(r.shut))}</td><td class="n" data-l="${L("thTotal")}"><b>${esc(money(r.total))}</b></td><td data-l="${L("thPay")}">${pay}</td></tr>`;
+  }).join(""):`<tr><td colspan="6" class="empty">${esc(t("noBill"))}</td></tr>`;
+}
+/* Every new game starts with one shuttle: when a court has 4 players and no
+   shuttle has been logged since the earliest of them stepped on, log one. */
+async function ensureShuttle(c,players,start){
+  if(players.length<4)return;
+  if(Object.values(SH).some(x=>x.court===c&&x.at>=start))return;
+  await db.collection("shuttles").add({court:c,players:players.map(p=>({name:p.name,mid:p.mid||""})),at:Date.now()});
+}
+async function addShuttle(c){
+  const on=SPOTS.map(i=>S[`c${c}-${i}`]).filter(Boolean);
+  if(!on.length)return;
+  try{await db.collection("shuttles").add({court:c,players:on.map(p=>({name:p.name,mid:p.mid||""})),at:Date.now()})}
+  catch(e){$("m"+c).textContent=t("err")}
+}
+async function removeShuttle(c){
+  const last=Object.entries(SH).filter(([,x])=>x.court===c&&x.at>=CFG.resetAt).sort((a,b)=>b[1].at-a[1].at)[0];
+  if(!last)return;
+  try{await db.doc("shuttles/"+last[0]).delete()}catch(e){$("m"+c).textContent=t("err")}
+}
+const checkedOut=key=>Object.values(PD).some(x=>x.key===key&&x.at>=CFG.resetAt);
+async function setPaid(key,on){
+  const b=bills().find(x=>x.key===key);
+  try{
+    if(on&&b){
+      await db.doc("paid/"+hid(key)).set({key,amount:Math.round(b.total*100)/100,at:Date.now()});
+      const out=Object.entries(W).filter(([,w])=>pkey(w)===key);
+      for(const [id] of out)await db.doc("wait/"+id).delete();
+      const onCourt=Object.values(S).some(p=>pkey(p)===key);
+      $("bm").textContent=t(onCourt?"outCourt":"outQ",b.name);
+    }
+    else{await db.doc("paid/"+hid(key)).delete();$("bm").textContent=""}
+  }catch(e){$("bm").textContent=t("err")}
+}
+function summaryText(){
+  const rows=bills().sort((a,b)=>a.name.localeCompare(b.name));
+  const d=new Date().toLocaleDateString(lang==="th"?"th-TH":"en-GB",{dateStyle:"medium"});
+  const tot=rows.reduce((s,r)=>s+r.total,0),paid=rows.reduce((s,r)=>s+Math.min(r.paid,r.total),0);
+  return [t("sumHead",d),...rows.map(r=>t("sumLine",r.name,r.games,money(r.total),r.paid>=r.total-0.005&&r.total>0?t("sumPaid"):"")),t("sumTot",money(tot),money(Math.max(0,tot-paid)))].join("\n");
+}
+
+function saveCourts(courts,off){
+  const prev={courts:CFG.courts,off:CFG.off};
+  CFG={...CFG,courts,off};render();
+  db.doc("settings/courts").set({...courts,off}).then(()=>scheduleMatch()).catch(()=>{CFG={...CFG,...prev};render()});
+}
+
+let addingC={};
+async function addManual(c){
+  const inp=$("mi"+c);
+  const raw=inp.value.trim().replace(/\s+/g," ").slice(0,24);
+  if(!raw){$("m"+c).textContent=t("needName");inp.focus();return}
+  const m=findMember(raw),name=m?m.name:raw,n=name.toLowerCase();
+  if(Object.values(S).some(v=>v.name.toLowerCase()===n)||Object.values(W).some(v=>v.name.toLowerCase()===n)){$("m"+c).textContent=t("dup");return}
+  if(addingC[c])return;
+  addingC[c]=true;$("m"+c).textContent="";
+  let done=false;
+  try{
+    for(const i of SPOTS){
+      if(S[`c${c}-${i}`])continue;
+      const ref=db.doc(`slots/c${c}-${i}`);
+      const r=await ref.acquire({holder:tab,ttlMs:5000});
+      if(!r.acquired)continue;
+      const snap=await ref.get();
+      const cur=snap.exists?snap.data():null;
+      if(cur&&cur.name)continue;
+      await ref.set({court:c,slot:i,name,mid:m?m.id:"",by:me||"",at:Date.now()});
+      await db.collection("games").add({court:c,players:[{name,mid:m?m.id:""}],at:Date.now()});
+      const on=SPOTS.map(j=>j===i?{name,mid:m?m.id:"",at:Date.now()}:S[`c${c}-${j}`]).filter(Boolean);
+      if(on.length===4)await ensureShuttle(c,on,Math.min(...on.map(p=>p.at||Date.now())));
+      done=true;break;
+    }
+    if(done)inp.value="";else $("m"+c).textContent=t("full");
+  }catch(e){$("m"+c).textContent=t("err")}
+  addingC[c]=false;
+}
+
+function renderMode(){
+  const admin=adminUI();
+  document.querySelectorAll("[data-m]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.m===CFG.mode));b.disabled=!admin});
+  $("mw").value=String(CFG.wait);
+  $("mw").disabled=!admin;
+  $("rq").checked=CFG.requeue;
+  $("rq").disabled=!admin;
+  const d=CFG.mode==="time"?t("dTime"):CFG.mode==="mix"?t("dMix",CFG.wait):CFG.mode==="near"?t("dNear"):CFG.mode==="score"?t("dScore",CFG.wait):t("dLevel");
+  const d1=CFG.mode==="level"?d:d+" "+t("bal");
+  const d2=CFG.requeue?d1+" "+t("requeueD"):d1;
+  $("md").textContent=d2;
+}
+
+async function saveCfg(next){
+  const prev=CFG;
+  CFG=next;render();
+  try{await db.doc("settings/match").set({mode:next.mode,wait:next.wait,resetAt:next.resetAt||0,requeue:!!next.requeue,fee:next.fee||0,sp:next.sp||0,freeTypes:next.freeTypes||[]})}
+  catch(e){CFG=prev;render();$("am").textContent=t(e&&e.code==="invalid_argument"?"readM":"err")}
+}
+
+function statusOf(m){
+  const n=m.name.toLowerCase();
+  const paidOut=checkedOut(m.id);
+  const sid=Object.keys(S).find(id=>S[id].mid===m.id||S[id].name.toLowerCase()===n);
+  if(sid)return t("onC",sid[1])+(REST[m.id]?" · "+t("restS"):"");
+  if(REST[m.id])return t("restS");
+  if(Object.values(W).some(w=>w.mid===m.id||w.name.toLowerCase()===n))return t("inQ");
+  if(paidOut)return t("paidOut");
+  return "";
+}
+let queuing=false;
+async function queueMembers(ids){
+  if(queuing||!db||!canWrite)return;
+  queuing=true;
+  const base=Date.now();
+  let i=0;
+  try{
+    for(const id of ids){
+      const m=M[id];
+      if(!m||statusOf(m))continue;
+      await db.collection("wait").add({name:m.name,mid:id,by:me||"",at:base+i++});
+    }
+  }catch(e){$("mm").textContent=t(e&&e.code==="invalid_argument"?"readonly":"err")}
+  queuing=false;
+  runMatch();
+}
+
+function renderMembers(){
+  if(document.activeElement&&document.activeElement.id==="rpw")return;
+  const list=Object.entries(M).map(([id,m])=>({id,...m}));
+  const cnt=[0,0,0,0,0];
+  list.forEach(m=>cnt[m.level]++);
+  $("chips").innerHTML=`<button type="button" class="chip" data-f="-1" aria-pressed="${filt===-1}">${esc(t("all"))} <i>${list.length}</i></button>`+
+    LV.map((l,i)=>`<button type="button" class="chip" data-f="${i}" aria-pressed="${filt===i}"><span class="lv l${i}">${l[0]}</span>${l[1]} <i>${cnt[i]}</i></button>`).join("");
+  const q=$("q").value.trim().toLowerCase();
+  const shown=list.filter(m=>(filt===-1||m.level===filt)&&(!q||m.name.toLowerCase().includes(q)))
+    .sort((a,b)=>b.level-a.level||a.name.localeCompare(b.name));
+  const admin=adminUI();
+  $("ml").innerHTML=shown.length?shown.map(m=>{
+    const ctl=admin?`<span class="ctl"><button type="button" data-up="${m.id}" ${m.level>=4?"disabled":""} title="${esc(t("up"))}" aria-label="${esc(t("up")+" "+m.name)}">▲</button><button type="button" data-down="${m.id}" ${m.level<=0?"disabled":""} title="${esc(t("down"))}" aria-label="${esc(t("down")+" "+m.name)}">▼</button><button type="button" data-del="${m.id}" class="${armedM[m.id]?"arm":""}" title="${esc(t("del"))}" aria-label="${esc(t("del")+" "+m.name)}">${armedM[m.id]?"✓":"×"}</button></span>`:"";
+    const st=statusOf(m);
+    const q=st?`<span class="where">${esc(st)}</span>${admin&&REST[m.id]?`<button type="button" class="qb" data-mres="${m.id}">${esc(t("resumeB"))}</button>`:""}`:(canWrite&&db?`<button type="button" class="qb" data-q="${m.id}" aria-label="${esc(t("toQL",m.name))}">${esc(t("toQ"))}</button>`:"");
+    const acc=Object.entries(MOF).find(([,a])=>a.mid===m.id);
+    const info=admin?`${acc?`<small>🔑 ${esc(t("uid"))}: ${esc(acc[1].u)}${ADM[acc[0]]?` · <b>${esc(t("asA"))}</b>`:""} · ${acc[0]===me?"":ADM[acc[0]]?`<button type="button" class="lnk" data-rmadm="${acc[0]}">${esc(t("rmAdm"))}</button>`:`<button type="button" class="lnk" data-mkadm="${acc[0]}">${esc(t("mkAdm"))}</button>`} · <button type="button" class="lnk" data-unlink="${acc[0]}" data-mid="${m.id}">${esc(t("unlink"))}</button></small>`:""}${CT[m.id]&&CT[m.id].phone?`<small>${esc(t("tel"))}: ${esc(CT[m.id].phone)}</small>`:""}${CT[m.id]&&CT[m.id].line?`<small>LINE: ${esc(CT[m.id].line)}</small>`:""}`:"";
+    const ty=admin?`<button type="button" class="ty ${m.type}" data-ty="${m.id}" title="${esc(t("tyTog"))}">${esc(tyLabel(m.type))}</button>`:"";
+    return `<li><span class="who">${esc(m.name)}${info}</span>${ty}<span class="lv l${m.level}">${LV[m.level][1]}</span>${q}${ctl}</li>`;
+  }).join(""):`<li class="empty">${esc(list.length?t("nomatch"):t("none"))}</li>`;
+  const free=shown.filter(m=>!statusOf(m));
+  const qa=$("qall");
+  qa.hidden=!(canWrite&&db&&free.length>1);
+  qa.textContent=t("addAll",free.length);
+  $("mlist").innerHTML=list.map(m=>`<option value="${esc(m.name)}"></option>`).join("");
+  $("addf").hidden=!admin;
+}
+
+function applyLang(){
+  document.documentElement.lang=lang;
+  {const v=$("aty").value||"new";$("aty").innerHTML=TYPES.map(x=>`<option value="${x}">${esc(tyLabel(x))}</option>`).join("");$("aty").value=v}
+  $("mw").innerHTML=WAITS.map(n=>`<option value="${n}">${esc(t("min",n))}</option>`).join("");
+  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=t(e.dataset.t)});
+  document.querySelectorAll("[data-ph]").forEach(e=>{e.placeholder=t(e.dataset.ph);e.setAttribute("aria-label",t(e.dataset.ph))});
+  document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.l===lang)));
+  setNote(noteKey);
+  render();
+}
+
+
+async function setLevel(id,lv){
+  if(busyM[id]||!M[id]||lv<0||lv>4)return;
+  busyM[id]=true;$("mm").textContent="";
+  try{await db.doc("members/"+id).update({level:lv})}
+  catch(e){$("mm").textContent=t(e&&e.code==="invalid_argument"?"readM":"err")}
+  busyM[id]=false;
+}
+
+async function addMember(){
+  const inp=$("an");
+  const name=inp.value.trim().replace(/\s+/g," ").slice(0,24);
+  if(!name){$("mm").textContent=t("needName");inp.focus();return}
+  if(findMember(name)){$("mm").textContent=t("exists");return}
+  $("mm").textContent="";
+  try{await db.collection("members").add({name,level:+$("al").value||0,type:$("aty").value==="new"?"new":"old",at:Date.now()});inp.value=""}
+  catch(e){$("mm").textContent=t(e&&e.code==="invalid_argument"?"readM":"err")}
+}
+
+async function clearCourt(c){
+  armed[c]=false;render();
+  try{
+    const on=SPOTS.map(i=>S[`c${c}-${i}`]).filter(Boolean);
+    if(CFG.requeue){
+      const base=Date.now();
+      for(const [i,p] of on.entries()){
+        const n=p.name.toLowerCase();
+        if(checkedOut(pkey(p)))continue;
+        if(!Object.values(W).some(w=>w.name.toLowerCase()===n))await db.collection("wait").add({name:p.name,mid:p.mid||"",by:p.by||"",at:base+i});
+      }
+    }
+    for(const i of SPOTS){if(S[`c${c}-${i}`])await db.doc(`slots/c${c}-${i}`).delete()}
+    if(CFG.requeue)runMatch();
+  }
+  catch(e){$("m"+c).textContent=t("err")}
+}
+
+$("courts").addEventListener("click",e=>{
+  const rm=e.target.closest(".rm");
+  if(rm){const id=rm.dataset.id;db.doc("slots/"+id).delete().catch(()=>{$("m"+id[1]).textContent=t("err")});return}
+  const x=e.target.closest(".clr");
+  if(x){
+    const c=+x.dataset.c;
+    if(armed[c])clearCourt(c);
+    else{armed[c]=true;render();setTimeout(()=>{if(armed[c]){armed[c]=false;render()}},4000)}
+  }
+});
+$("wg").addEventListener("click",e=>{
+  const r=e.target.closest("[data-rest]");
+  if(r&&db&&adminUI()){const w=Object.values(W).find(x=>pkey(x)===r.dataset.rest);setRest(r.dataset.rest,r.dataset.on==="1",w?w.name:"");return}
+  const b=e.target.closest("[data-w]");
+  if(b&&db)db.doc("wait/"+b.dataset.w).delete().catch(()=>{});
+});
+const sysTheme=document.documentElement.getAttribute("data-theme");
+let theme=store.get("cq-theme");
+if(theme!=="light"&&theme!=="dark"){
+  let dark=false;
+  try{dark=sysTheme?sysTheme==="dark":matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}
+  theme=dark?"dark":"light";
+}
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme",theme);
+  document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.th===theme)));
+}
+document.querySelectorAll("[data-th]").forEach(b=>b.addEventListener("click",()=>{theme=b.dataset.th;store.set("cq-theme",theme);applyTheme()}));
+applyTheme();
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.l;store.set("cq-lang",lang);applyLang()}));
+$("mw").innerHTML=WAITS.map(n=>`<option value="${n}">${esc(t("min",n))}</option>`).join("");
+$("courts").addEventListener("click",e=>{
+  const tg=e.target.closest("[data-tog]");
+  if(tg&&db&&canEdit){
+    const c=tg.dataset.tog;
+    const off=CFG.off.includes(c)?CFG.off.filter(x=>x!==c):[...CFG.off,c].sort();
+    saveCourts(CFG.courts,off);
+    return;
+  }
+  const b=e.target.closest("[data-ak]");
+  if(!b||!db||!canEdit)return;
+  const c=b.dataset.ac,k=b.dataset.ak;
+  const cur=(CFG.courts[c]||KEYS).slice();
+  const next=cur.includes(k)?cur.filter(x=>x!==k):KEYS.filter(x=>x===k||cur.includes(x));
+  if(!next.length)return;
+  const courts={...CFG.courts,[c]:next};
+  if(next.length===KEYS.length)delete courts[c];
+  saveCourts(courts,CFG.off);
+},true);
+document.querySelectorAll(".mf").forEach(f=>f.addEventListener("submit",e=>{e.preventDefault();if(db&&canWrite)addManual(+f.dataset.c)}));
+$("courts").addEventListener("click",e=>{
+  if(!db||!adminUI())return;
+  const pl=e.target.closest("[data-shp]"),mi=e.target.closest("[data-shm]");
+  if(pl)addShuttle(+pl.dataset.shp);
+  else if(mi)removeShuttle(+mi.dataset.shm);
+});
+$("bb").addEventListener("click",e=>{
+  if(!db||!adminUI())return;
+  const p=e.target.closest("[data-pay]"),u=e.target.closest("[data-unpay]");
+  if(p)setPaid(p.dataset.pay,true);else if(u)setPaid(u.dataset.unpay,false);
+});
+for(const id of ["bfo","bfn"])$(id).addEventListener("change",()=>{if(db&&canEdit)saveCfg({...CFG,freeTypes:[$("bfn").checked?"new":"",$("bfo").checked?"old":""].filter(Boolean)})});
+for(const [id,k] of [["bfee","fee"],["bsp","sp"]]){
+  $(id).addEventListener("change",()=>{
+    const v=Math.max(0,Math.round((parseFloat($(id).value)||0)*100)/100);
+    if(db&&canEdit&&v!==CFG[k])saveCfg({...CFG,[k]:v});
+  });
+}
+$("bcopy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(summaryText());$("bm").textContent=t("copied")}
+  catch(e){$("bm").textContent=summaryText()}
+});
+for(const box of [$("greg"),$("mine")]){
+  box.addEventListener("submit",e=>{const f=e.target.closest("[data-reg]");if(!f)return;e.preventDefault();if(db)register(f.dataset.reg)});
+  box.addEventListener("click",e=>{if(e.target.closest("[data-rcancel]")&&db&&me)db.doc("requests/"+me).delete().catch(()=>{})});
+  box.addEventListener("input",e=>{const m=/^[gr](name|user|line|phone|lv)$/.exec(e.target.id);if(m)regDraft[m[1]]=e.target.value});
+}
+function goReg(on){
+  regOpen=on;
+  try{history.replaceState(null,"",on?"#register":"#")}catch(e){}
+  render();scrollTo(0,0);
+  if(on)setTimeout(()=>{const i=$("gname");if(i)i.focus()},30);else setTimeout(()=>$("lu").focus(),30);
+}
+$("toReg").addEventListener("click",()=>goReg(true));
+$("greg").addEventListener("click",e=>{if(e.target.closest("[data-back]"))goReg(false)});
+$("mine").addEventListener("click",e=>{const b=e.target.closest("[data-myrest]");if(!b||!db)return;const mm=myMember();if(mm)setRest(mm.id,b.dataset.myrest==="1",mm.name)});
+$("lf").addEventListener("submit",e=>{e.preventDefault();if(db)login()});
+$("gboot").addEventListener("submit",e=>{e.preventDefault();if(db&&AUTH)bootAdmin()});
+$("adl").addEventListener("click",e=>{const b=e.target.closest("[data-dadm]");if(b&&db)setAdmin(b.dataset.dadm,false)});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-cpw]");if(!f)return;e.preventDefault();if(AUTH&&AUTH.currentUser)changePw(f)});
+$("reqs").addEventListener("change",e=>{const s=e.target.closest("[data-rt]");if(s){reqPick[s.dataset.rt]=s.value;delete reqType[s.dataset.rt];renderReqs()}const y=e.target.closest("[data-rty]");if(y)reqType[y.dataset.rty]=y.value});
+$("reqs").addEventListener("click",e=>{
+  if(!db||!adminUI())return;
+  const ok=e.target.closest("[data-ok]"),no=e.target.closest("[data-no]");
+  if(ok)approve(ok.dataset.ok);else if(no)db.doc("requests/"+no.dataset.no).delete().catch(()=>{});
+});
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{
+  const txt=$(b.dataset.copy).textContent;
+  try{await navigator.clipboard.writeText(txt);$("lkm").textContent=t("lkCopied")}
+  catch(e){const r=document.createRange();r.selectNodeContents($(b.dataset.copy));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$("lkm").textContent=t("lkHint")}
+}));
+window.addEventListener("hashchange",()=>{page=pageOf(location.hash);regOpen=location.hash==="#register";disp=location.hash==="#display";render();tickClock();scrollTo(0,0)});
+setInterval(tickClock,10000);
+$("dlang").addEventListener("click",()=>{lang=lang==="th"?"en":"th";store.set("cq-lang",lang);applyLang();tickClock()});
+$("dfs").addEventListener("click",()=>{const el=document.documentElement;try{const r=el.requestFullscreen&&el.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}});
+$("logout").addEventListener("click",logout);
+$("hy").addEventListener("change",()=>{histYear=+$("hy").value;renderHistory()});
+$("hq").addEventListener("input",renderHistory);
+$("yri").addEventListener("input",renderYearReset);
+$("hdl").addEventListener("click",e=>{
+  const b=e.target.closest("[data-dday]");if(!b||!db||!adminUI())return;
+  const id=b.dataset.dday;
+  if(armedD[id]){delete armedD[id];deleteDay(id)}
+  else{armedD[id]=true;renderDays();setTimeout(()=>{if(armedD[id]){delete armedD[id];renderDays()}},4000)}
+});
+$("yrf").addEventListener("submit",e=>{e.preventDefault();if(db&&adminUI())resetYear()});
+$("hcopy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(histTSV());$("hmsg").textContent=t("copied")}catch(e){$("hmsg").textContent=t("err")}});
+$("rq").addEventListener("change",()=>{if(db&&canEdit)saveCfg({...CFG,requeue:$("rq").checked})});
+$("qall").addEventListener("click",()=>{
+  const q=$("q").value.trim().toLowerCase();
+  const ids=Object.entries(M).filter(([,m])=>(filt===-1||m.level===filt)&&(!q||m.name.toLowerCase().includes(q))).sort((a,b)=>b[1].level-a[1].level||a[1].name.localeCompare(b[1].name)).map(([id])=>id);
+  queueMembers(ids);
+});
+$("mw").addEventListener("change",()=>{if(db&&canEdit)saveCfg({...CFG,wait:+$("mw").value})});
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{psort=b.dataset.s;renderPlays()}));
+$("prst").addEventListener("click",()=>{
+  if(!db||!canEdit)return;
+  if(armedR)resetCounts();
+  else{armedR=true;renderPlays();setTimeout(()=>{if(armedR){armedR=false;renderPlays()}},4000)}
+});
+setInterval(()=>{renderWait(waitList(W));scheduleMatch()},30000);
+$("al").innerHTML=LV.map((l,i)=>`<option value="${i}">${l[1]}</option>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filt=+b.dataset.f;renderMembers()}});
+$("q").addEventListener("input",renderMembers);
+$("addf").addEventListener("submit",e=>{e.preventDefault();if(db&&canEdit)addMember()});
+$("ml").addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b||!db)return;
+  if(b.dataset.q){queueMembers([b.dataset.q]);return}
+  if(b.dataset.mres){const m=M[b.dataset.mres];if(m&&adminUI())setRest(b.dataset.mres,false,m.name);return}
+  if(b.dataset.ty){const m=M[b.dataset.ty];if(m&&canEdit)db.doc("members/"+b.dataset.ty).update({type:m.type==="new"?"old":"new"}).catch(()=>{$("mm").textContent=t("err")});return}
+  if(b.dataset.mkadm){const a=MOF[b.dataset.mkadm];setAdmin(b.dataset.mkadm,true,a?a.u:"");return}
+  if(b.dataset.rmadm){setAdmin(b.dataset.rmadm,false);return}
+  if(b.dataset.unlink){unlinkMember(b.dataset.unlink,b.dataset.mid);return}
+  if(b.dataset.up){const m=M[b.dataset.up];if(m)setLevel(b.dataset.up,m.level+1)}
+  else if(b.dataset.down){const m=M[b.dataset.down];if(m)setLevel(b.dataset.down,m.level-1)}
+  else if(b.dataset.del){
+    const id=b.dataset.del;
+    if(armedM[id]){delete armedM[id];db.doc("members/"+id).delete().catch(()=>{$("mm").textContent=t("err")})}
+    else{armedM[id]=true;renderMembers();setTimeout(()=>{if(armedM[id]){delete armedM[id];renderMembers()}},4000)}
+  }
+});
+
+
+applyLang();
+tickClock();
+
+/* ---------- Firebase: connect, sign-in state and live data ---------- */
+function wrapDb(fs){
+  const wrapDoc=ref=>({
+    id:ref.id,path:ref.path,
+    get:()=>ref.get(),set:d=>ref.set(d),update:d=>ref.update(d),delete:()=>ref.delete(),
+    onSnapshot:(n,e)=>ref.onSnapshot(n,e),
+    collection:p=>wrapCol(ref.collection(p)),
+    acquire:async({holder,ttlMs=30000})=>fs.runTransaction(async tx=>{
+      const sn=await tx.get(ref);const d=sn.exists?sn.data():{};const now=Date.now();
+      const l=d&&d._lease;
+      if(l&&l.until>now&&l.holder!==holder)return {acquired:false,expiresAt:new Date(l.until).toISOString()};
+      tx.set(ref,{_lease:{holder,until:now+ttlMs}},{merge:true});
+      return {acquired:true};
+    })
+  });
+  const wrapCol=col=>({
+    path:col.path,
+    doc:id=>wrapDoc(id?col.doc(id):col.doc()),
+    add:d=>col.add(d),get:()=>col.get(),onSnapshot:(n,e)=>col.onSnapshot(n,e),
+    where:(...a)=>col.where(...a),orderBy:(...a)=>col.orderBy(...a),limit:n=>col.limit(n)
+  });
+  return {doc:p=>wrapDoc(fs.doc(p)),collection:p=>wrapCol(fs.collection(p))};
+}
+const fill=(obj,snap,fn)=>{for(const k of Object.keys(obj))delete obj[k];for(const d of snap.docs){const v=fn(d);if(v)obj[d.id]=v}};
+const clear=obj=>{for(const k of Object.keys(obj))delete obj[k]};
+let privSubs=[];
+function stopPrivate(){
+  privSubs.forEach(u=>{try{u()}catch(e){}});privSubs=[];
+  [W,SH,SESS,REST,PD,G,REQ,CT,ADM,MOF].forEach(clear);MYREQ=null;MYMOF=null;gotW=false;
+}
+function startPrivate(){
+  stopPrivate();
+  const on=(ref,fn)=>privSubs.push(ref.onSnapshot(fn,()=>{}));
+  on(db.doc("requests/"+me),sn=>{
+    const v=sn.exists?sn.data():null;
+    MYREQ=v&&typeof v.name==="string"?{name:v.name.slice(0,24),user:typeof v.user==="string"?v.user.slice(0,20):"",mid:""}:null;
+    render();
+  });
+  on(db.doc("memberOf/"+me),sn=>{
+    const v=sn.exists?sn.data():null;
+    MYMOF=v&&typeof v.mid==="string"?{mid:v.mid,u:typeof v.u==="string"?v.u:""}:null;
+    if(MYMOF||canEdit)startMemberData();
+    render();
+  });
+  if(canEdit){
+    startMemberData();
+    on(db.collection("requests"),sn=>{
+      clear(REQ);
+      for(const d of sn.docs){const v=d.data();if(v&&typeof v.name==="string"&&v.name)REQ[d.id]={name:v.name.slice(0,24),line:typeof v.line==="string"?v.line.slice(0,40):"",phone:typeof v.phone==="string"?v.phone.slice(0,20):"",self:Number.isInteger(v.self)&&v.self>=0&&v.self<=4?v.self:-1,mid:"",user:typeof v.user==="string"?v.user.slice(0,20):"",at:typeof v.at==="number"?v.at:0}}
+      render();
+    });
+    on(db.collection("contacts"),sn=>{
+      clear(CT);
+      for(const d of sn.docs){const v=d.data();if(v)CT[d.id]={line:typeof v.line==="string"?v.line.slice(0,40):"",phone:typeof v.phone==="string"?v.phone.slice(0,20):""}}
+      render();
+    });
+    on(db.collection("admins"),sn=>{clear(ADM);for(const d of sn.docs){const v=d.data();ADM[d.id]={u:v&&typeof v.u==="string"?v.u.slice(0,20):""}}render()});
+    on(db.collection("memberOf"),sn=>{clear(MOF);for(const d of sn.docs){const v=d.data();if(v&&typeof v.mid==="string")MOF[d.id]={mid:v.mid,u:typeof v.u==="string"?v.u.slice(0,20):""}}render()});
+  }
+}
+let memberDataOn=false;
+function startMemberData(){
+  if(memberDataOn)return;memberDataOn=true;
+  const on=(ref,fn)=>privSubs.push(ref.onSnapshot(fn,()=>{}));
+  privSubs.push(()=>{memberDataOn=false});
+  on(db.collection("wait"),snap=>{fill(W,snap,cleanWait);if(!snap.metadata.fromCache)gotW=true;render();scheduleMatch()});
+  on(db.collection("shuttles"),snap=>{
+    clear(SH);
+    for(const d of snap.docs){const v=d.data();if(!v||typeof v.at!=="number"||![1,2,3].includes(v.court)||!Array.isArray(v.players))continue;
+      SH[d.id]={court:v.court,at:v.at,players:v.players.filter(p=>p&&typeof p.name==="string"&&p.name).slice(0,4).map(p=>({name:p.name.slice(0,24),mid:typeof p.mid==="string"?p.mid:""}))}}
+    render();
+  });
+  on(db.collection("sessions"),snap=>{
+    clear(SESS);
+    for(const d of snap.docs){const v=d.data();if(!v||typeof v.at!=="number"||!Array.isArray(v.rows))continue;
+      SESS[d.id]={at:v.at,rows:v.rows.filter(r=>r&&typeof r.key==="string"&&typeof r.name==="string").map(r=>({key:r.key,name:r.name.slice(0,24),games:+r.games||0,court:+r.court||0,shut:+r.shut||0,total:+r.total||0,paid:+r.paid||0}))}}
+    render();
+  });
+  on(db.collection("rest"),snap=>{clear(REST);for(const d of snap.docs){const v=d.data();if(v&&typeof v.key==="string")REST[v.key]={at:typeof v.at==="number"?v.at:0}}render();scheduleMatch()});
+  on(db.collection("paid"),snap=>{clear(PD);for(const d of snap.docs){const v=d.data();if(v&&typeof v.key==="string"&&typeof v.amount==="number"&&typeof v.at==="number")PD[d.id]={key:v.key,amount:v.amount,at:v.at}}render()});
+  on(db.collection("games"),snap=>{
+    clear(G);
+    for(const d of snap.docs){const v=d.data();if(!v||typeof v.at!=="number"||!Array.isArray(v.players))continue;
+      G[d.id]={at:v.at,players:v.players.filter(p=>p&&typeof p.name==="string"&&p.name).slice(0,4).map(p=>({name:p.name.slice(0,24),mid:typeof p.mid==="string"?p.mid:""}))}}
+    render();
+  });
+}
+(async()=>{
+  const base=location.origin+location.pathname;
+  [["lkp",""],["lka","#admin"],["lkmem","#members"],["lkreg","#register"],["lkdisp","#display"]].forEach(([id,h])=>{const el=$(id);if(el)el.textContent=base+h});
+  const cfg=window.FIREBASE_CONFIG;
+  if(!window.firebase||!cfg||!cfg.apiKey||/^YOUR|^REPLACE/i.test(cfg.apiKey)){
+    canWrite=false;setNote("notConfigured");userKnown=true;
+    document.body.classList.remove("gated");$("gate").hidden=true;
+    return;
+  }
+  firebase.initializeApp(cfg);
+  FS=firebase.firestore();AUTH=firebase.auth();
+  db=wrapDb(FS);
+  render();
+  const timer=setTimeout(()=>setNote("slow"),10000);
+  db.collection("slots").onSnapshot(snap=>{
+    fill(S,snap,cleanSlot);
+    if(!snap.metadata.fromCache){gotS=true;clearTimeout(timer);setNote("")}
+    render();scheduleMatch();
+  },()=>{clearTimeout(timer);setNote("slow")});
+  db.collection("members").onSnapshot(snap=>{
+    fill(M,snap,d=>{const v=d.data();return v&&typeof v.name==="string"&&v.name?{name:v.name.slice(0,24),level:Number.isInteger(v.level)&&v.level>=0&&v.level<=4?v.level:0,uid:typeof v.uid==="string"?v.uid:"",type:v.type==="new"?"new":"old"}:null});
+    render();scheduleMatch();
+  },()=>{});
+  db.doc("settings/courts").onSnapshot(snap=>{
+    const v=snap.exists?snap.data():null,courts={};
+    if(v)for(const c of ["1","2","3"]){if(Array.isArray(v[c])){const a=KEYS.filter(k=>v[c].includes(k));if(a.length&&a.length<KEYS.length)courts[c]=a}}
+    const off=v&&Array.isArray(v.off)?["1","2","3"].filter(c=>v.off.includes(c)):[];
+    CFG={...CFG,courts,off};
+    render();scheduleMatch();
+  },()=>{});
+  db.doc("settings/match").onSnapshot(snap=>{
+    const v=snap.exists?snap.data():null;
+    CFG={courts:CFG.courts,off:CFG.off,mode:"score",freeTypes:v&&Array.isArray(v.freeTypes)?TYPES.filter(x=>v.freeTypes.includes(x)):["old"],fee:v&&typeof v.fee==="number"&&v.fee>=0?v.fee:0,sp:v&&typeof v.sp==="number"&&v.sp>=0?v.sp:0,wait:v&&WAITS.includes(v.wait)?v.wait:10,resetAt:v&&typeof v.resetAt==="number"?v.resetAt:0,requeue:!!(v&&v.requeue===true)};
+    render();scheduleMatch();
+  },()=>{});
+  db.doc("config/setup").onSnapshot(snap=>{SETUP=snap.exists;render()},()=>{SETUP=null;render()});
+  AUTH.onAuthStateChanged(async u=>{
+    stopPrivate();
+    me=u?u.uid:"";canEdit=false;canWrite=!!u;
+    if(u){try{canEdit=(await FS.doc("admins/"+u.uid).get()).exists}catch(e){}}
+    userKnown=true;
+    ACCT=u?{aid:u.uid,u:idOf(u.email),role:canEdit?"admin":"player"}:null;
+    if(u)startPrivate();
+    if(u&&wantRoute){wantRoute=false;afterLogin()}else render();
+  });
+})();
+}
+</script>
+</body>
+</html>

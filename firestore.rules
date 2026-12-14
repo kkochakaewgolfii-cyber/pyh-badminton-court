@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// Security rules for the Pueng Yi Heng badminton court queue.
+// Paste this whole file into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin()  { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isMember() { return signedIn() && exists(/databases/$(database)/documents/memberOf/$(request.auth.uid)); }
+    function myMid()    { return get(/databases/$(database)/documents/memberOf/$(request.auth.uid)).data.mid; }
+    function canRead()  { return isAdmin() || isMember(); }
+
+    // Public: the court screen (#display) needs these without signing in.
+    match /slots/{id}    { allow read: if true; allow write: if isAdmin(); }
+    match /members/{id}  { allow read: if true; allow write: if isAdmin(); }
+    match /settings/{id} { allow read: if true; allow write: if isAdmin(); }
+
+    // First admin: only possible while config/setup does not exist yet.
+    match /config/{id} {
+      allow read: if true;
+      allow create: if id == "setup" && signedIn()
+        && !exists(/databases/$(database)/documents/config/setup)
+        && existsAfter(/databases/$(database)/documents/admins/$(request.auth.uid));
+      allow update, delete: if false;
+    }
+    match /admins/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow create: if isAdmin()
+        || (signedIn() && uid == request.auth.uid
+            && !exists(/databases/$(database)/documents/config/setup)
+            && existsAfter(/databases/$(database)/documents/config/setup));
+      allow update, delete: if isAdmin();
+    }
+
+    // Which member record a sign-in ID belongs to. Set by an admin on approval.
+    match /memberOf/{uid} {
+      allow read: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow write: if isAdmin();
+    }
+
+    // Membership requests: each person writes only their own.
+    match /requests/{uid} {
+      allow read, delete: if signedIn() && (uid == request.auth.uid || isAdmin());
+      allow create, update: if signedIn() && uid == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 24;
+    }
+
+    // Phone numbers and LINE IDs: organizers only.
+    match /contacts/{id} { allow read, write: if isAdmin(); }
+    // Matching lock.
+    match /meta/{id}     { allow read, write: if isAdmin(); }
+
+    // The line. Members may only move their own entry to the back (after a break).
+    match /wait/{id} {
+      allow read: if canRead();
+      allow write: if isAdmin();
+      allow update: if isMember() && resource.data.mid == myMid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['at']);
+    }
+
+    // Breaks. Members may start or end only their own.
+    match /rest/{id} {
+      allow read: if canRead();
+      allow write: if isAdmin();
+      allow create: if isMember() && request.resource.data.key == myMid();
+      allow delete: if isMember() && resource.data.key == myMid();
+    }
+
+    match /games/{id}    { allow read: if canRead(); allow write: if isAdmin(); }
+    match /shuttles/{id} { allow read: if canRead(); allow write: if isAdmin(); }
+    match /paid/{id}     { allow read: if canRead(); allow write: if isAdmin(); }
+    match /sessions/{id} { allow read: if canRead(); allow write: if isAdmin(); }
+  }
+}
