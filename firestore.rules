@@ -67,6 +67,21 @@ service cloud.firestore {
       allow delete: if isMember() && resource.data.key == myMid();
     }
 
+    // A player's private "don't match me with" list: only its owner can read or change it.
+    match /blocks/{uid} {
+      allow read, write: if signedIn() && uid == request.auth.uid;
+    }
+    // Anonymous pair codes the matching uses. No names, no record of who asked.
+    // Members add or remove their own; only admin devices (running the matching) can read them.
+    match /conflicts/{id} {
+      allow read: if isAdmin();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['h'])
+        && request.resource.data.h is string && request.resource.data.h.size() < 40;
+      allow delete: if isMember();
+      allow update: if false;
+    }
+
     match /games/{id}    { allow read: if canRead(); allow write: if isAdmin(); }
     match /shuttles/{id} { allow read: if canRead(); allow write: if isAdmin(); }
     match /paid/{id}     { allow read: if canRead(); allow write: if isAdmin(); }
