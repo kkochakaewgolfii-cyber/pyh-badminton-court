@@ -49,6 +49,10 @@ body.pg-main .mpage,body.pg-main .hpage,body.pg-members .hpage{display:none!impo
 body.pg-history main,body.pg-history section:not(.hpage):not(#gate),body.pg-history .tally{display:none!important}
 body.gated main,body.gated section:not(#gate),body.gated footer,body.gated #noadm,body.gated .tally{display:none!important}
 #gate{max-width:900px;margin:0 auto;padding:24px 16px 32px}
+/* Sign-in screen: photo of the courts behind the sign-in card. */
+body.gated::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,28,18,.35),rgba(6,28,18,.7)),url(court-bg.jpg) center/cover no-repeat,#0a1710}
+body.gated #gate .box{box-shadow:0 14px 44px rgba(0,0,0,.4)}
+body.gated #gate{max-width:560px}
 #gate[hidden]{display:none}
 #gate h2{font-size:34px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
