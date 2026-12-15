@@ -184,7 +184,7 @@ body.dispv #disp{display:grid;grid-template-rows:auto 1fr;height:100vh;height:10
 .dcourt{display:grid;grid-template-columns:1fr 1fr;background:#1d7a4a;border:4px solid #fff;outline:8px solid #145c37;margin:8px;border-radius:3px;position:relative;min-height:0}
 .dcourt::after{content:"";position:absolute;left:calc(50% - 4px);top:-14px;bottom:-14px;width:8px;background:repeating-linear-gradient(#fff 0 6px,#9fb7a8 6px 10px);border-radius:4px}
 .dcourt .half{display:grid;grid-template-rows:1fr 1fr;min-height:0}
-/* TV: a court blinks for 10 s when new players go on it */
+/* TV: a court blinks for 30 s when new players go on it */
 .dc.flash{animation:dflash 1s ease-in-out var(--dd,0s) infinite}
 .dc.flash .dch h2,.dc.flash .dch .dst,.dc.flash .dsides{animation:dflashInk 1s ease-in-out var(--dd,0s) infinite}
 .dslot.fresh .dname{animation:dfresh 1s ease-in-out var(--dd,0s) infinite;border-radius:8px;padding:0 .2em}
@@ -985,7 +985,7 @@ async function changePw(form){
 }
 const DFL={};let dPrev=null,dTimer=null;
 const dKey=p=>p.mid?"m:"+p.mid:"n:"+p.name.toLowerCase();
-/* Spot players who just went on a court; that court blinks for 10 seconds. */
+/* Spot players who just went on a court; that court blinks for 30 seconds. */
 function dispTrack(){
   if(!gotS)return;
   const now=Date.now(),cur={};
@@ -995,7 +995,7 @@ function dispTrack(){
       const added=[...cur[c]].filter(k=>!dPrev[c].has(k));
       if(added.length){
         const keep=DFL[c]&&DFL[c].until>now?[...DFL[c].fresh].filter(k=>cur[c].has(k)):[];
-        DFL[c]={start:now,until:now+10000,fresh:new Set([...keep,...added])};
+        DFL[c]={start:now,until:now+30000,fresh:new Set([...keep,...added])};
       }
     }
   }
